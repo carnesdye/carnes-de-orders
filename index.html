@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Carnes D&E - Driver Order Dispatch</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono for weights/totals -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        crimson: {
+                            50: '#fef2f2',
+                            100: '#fee2e2',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                            800: '#991b1b',
+                            900: '#7f1d1d',
+                            950: '#450a0a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans antialiased selection:bg-crimson-700 selection:text-white pb-28">
+
+    <!-- Top Industrial Header -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md border-b-4 border-crimson-700">
+        <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-crimson-700 p-2 rounded-lg shadow-inner">
+                    <!-- Truck / Box Icon -->
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-extrabold tracking-tight leading-none">CARNES D&E</h1>
+                    <p class="text-xs text-slate-400 font-medium tracking-wider uppercase mt-0.5">Distribuidora de Carnes D&E LLC</p>
+                </div>
+            </div>
+            
+            <!-- Unit Toggle (lbs / kg) -->
+            <div class="flex items-center bg-slate-800 p-1 rounded-lg border border-slate-700">
+                <button type="button" id="unit-lbs" onclick="setWeightUnit('lbs')" class="px-2.5 py-1 text-xs font-bold rounded-md bg-crimson-700 text-white transition">LBS</button>
+                <button type="button" id="unit-kg" onclick="setWeightUnit('kg')" class="px-2.5 py-1 text-xs font-bold rounded-md text-slate-400 hover:text-white transition">KG</button>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="max-w-2xl mx-auto px-4 flex border-t border-slate-800 bg-slate-900/95">
+            <button type="button" id="tab-new-order" onclick="switchTab('new-order')" class="flex-1 py-3 text-sm font-bold text-center border-b-2 border-crimson-600 text-white flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                New Order
+            </button>
+            <button type="button" id="tab-history" onclick="switchTab('history')" class="flex-1 py-3 text-sm font-bold text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Order History
+                <span id="history-badge" class="bg-slate-700 text-slate-200 text-xs px-2 py-0.5 rounded-full font-mono">0</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Toast / Notification Banner (Replaces alert()) -->
+    <div id="toast-container" class="fixed top-28 left-1/2 transform -translate-x-1/2 z-50 w-11/12 max-w-md pointer-events-none transition-all duration-300 opacity-0 -translate-y-4">
+        <div id="toast-box" class="bg-slate-900 text-white px-4 py-3.5 rounded-xl shadow-2xl border-l-4 border-crimson-600 flex items-start gap-3">
+            <div id="toast-icon" class="mt-0.5 flex-shrink-0"></div>
+            <div class="flex-1 text-sm font-medium" id="toast-message"></div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="max-w-2xl mx-auto px-4 pt-5">
+
+        <!-- VIEW 1: NEW ORDER FORM -->
+        <section id="view-new-order" class="space-y-5">
+            
+            <!-- Validation Error Summary Banner (Hidden by default) -->
+            <div id="validation-banner" class="hidden bg-red-50 border-2 border-red-600 rounded-xl p-4 shadow-sm">
+                <div class="flex items-start gap-3">
+                    <svg class="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                    </svg>
+                    <div>
+                        <h3 class="text-sm font-extrabold text-red-900 uppercase tracking-wide">Action Required Before Saving</h3>
+                        <ul id="validation-list" class="mt-1.5 text-sm text-red-800 list-disc list-inside space-y-1 font-medium"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Driver & Client Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-800 px-4 py-3 border-b border-slate-700 flex items-center justify-between">
+                    <h2 class="text-sm font-extrabold text-white uppercase tracking-wider flex items-center gap-2">
+                        <span class="bg-crimson-600 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">1</span>
+                        Route & Client Details
+                    </h2>
+                    <span class="text-xs text-slate-400 font-medium">* Required</span>
+                </div>
+                
+                <div class="p-4 space-y-4">
+                    <!-- Driver Name Dropdown -->
+                    <div>
+                        <label for="driver-select" class="block text-sm font-bold text-slate-800 mb-1.5">
+                            Driver Name <span class="text-crimson-600">*</span>
+                        </label>
+                        <div class="relative">
+                            <select id="driver-select" class="w-full h-12 px-4 pr-10 bg-slate-50 border-2 border-slate-300 rounded-xl text-base font-semibold text-slate-900 focus:outline-none focus:border-crimson-700 focus:bg-white appearance-none transition">
+                                <option value="">-- Select Driver --</option>
+                                <option value="Juan">Juan</option>
+                                <option value="Roberto">Roberto</option>
+                                <option value="Josue">Josue</option>
+                                <option value="Carlos">Carlos</option>
+                                <option value="Alex">Alex</option>
+                                <option value="Homero">Homero</option>
+                                <option value="Jose Luis">Jose Luis</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+                            </div>
+                        </div>
+                        <p id="error-driver" class="hidden text-xs font-bold text-red-600 mt-1">Please select a driver.</p>
+                    </div>
+
+                    <!-- Client Name Input -->
+                    <div>
+                        <label for="client-input" class="block text-sm font-bold text-slate-800 mb-1.5">
+                            Client / Business Name <span class="text-crimson-600">*</span>
+                        </label>
+                        <input type="text" id="client-input" placeholder="e.g., El Rancho Meat Market" autocomplete="organization"
+                            class="w-full h-12 px-4 bg-slate-50 border-2 border-slate-300 rounded-xl text-base font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-crimson-700 focus:bg-white transition">
+                        <p id="error-client" class="hidden text-xs font-bold text-red-600 mt-1">Client name is required.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Section Header -->
+            <div class="flex items-center justify-between pt-1">
+                <h2 class="text-base font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-2">
+                    <span class="bg-slate-900 text-white w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">2</span>
+                    Meat Products & Box Weights
+                </h2>
+                <span id="product-count-label" class="text-xs font-bold bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">1 Item</span>
+            </div>
+
+            <!-- Product Suggestions Datalist -->
+            <datalist id="meat-products-list">
+                <option value="Brisket">
+                <option value="Shoulder">
+                <option value="Pork Butt">
+                <option value="Ribeye">
+                <option value="Chuck Roll">
+                <option value="Inside Round">
+                <option value="Outside Skirt">
+                <option value="Inside Skirt">
+                <option value="Short Ribs">
+                <option value="T-Bone">
+                <option value="New York Strip">
+                <option value="Tenderloin">
+                <option value="Pork Belly">
+                <option value="Pork Ribs">
+                <option value="Chicken Leg Quarters">
+            </datalist>
+
+            <!-- Brand Suggestions Datalist -->
+            <datalist id="meat-brands-list">
+                <option value="IBP">
+                <option value="Excel">
+                <option value="Swift">
+                <option value="National Beef">
+                <option value="Greater Omaha">
+                <option value="Smithfield">
+                <option value="Tyson">
+                <option value="Creekstone">
+                <option value="Cargill">
+            </datalist>
+
+            <!-- Dynamic Product Cards Container -->
+            <div id="products-container" class="space-y-5">
+                <!-- Product cards injected via JS -->
+            </div>
+
+            <!-- Add Another Product Button -->
+            <button type="button" onclick="addProductItem()" class="w-full py-3.5 px-4 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-900 font-extrabold text-sm uppercase tracking-wider rounded-xl border-2 border-dashed border-slate-400 hover:border-crimson-700 flex items-center justify-center gap-2 transition shadow-sm">
+                <svg class="w-5 h-5 text-crimson-700" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                Add Another Product
+            </button>
+
+            <!-- Order Summary & Grand Total Card -->
+            <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-lg border border-slate-800">
+                <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Order Grand Totals</span>
+                    <span class="text-xs font-semibold text-crimson-400">To: Carnesdye@gmail.com</span>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                        <div class="text-xs text-slate-400 font-semibold uppercase">Total Boxes</div>
+                        <div id="grand-total-boxes" class="text-2xl font-mono font-bold text-white mt-0.5">0</div>
+                    </div>
+                    <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                        <div class="text-xs text-slate-400 font-semibold uppercase">Grand Weight</div>
+                        <div class="text-2xl font-mono font-bold text-emerald-400 mt-0.5">
+                            <span id="grand-total-weight">0.00</span> <span class="text-sm font-sans font-bold unit-label">lbs</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Primary Submit Action -->
+            <div class="pt-1 space-y-3">
+                <button type="button" onclick="handleSaveAndSend()" class="w-full py-4 px-6 bg-crimson-700 hover:bg-crimson-800 active:bg-crimson-900 text-white font-extrabold text-base uppercase tracking-wider rounded-2xl shadow-lg shadow-crimson-900/20 flex items-center justify-center gap-3 transition transform active:scale-[0.99]">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                    </svg>
+                    Save & Send Order
+                </button>
+                <p class="text-center text-xs text-slate-500 font-medium">
+                    Validates all box weights, saves to history, and opens email to <strong class="text-slate-700">Carnesdye@gmail.com</strong>
+                </p>
+            </div>
+        </section>
+
+        <!-- VIEW 2: ORDER CONFIRMATION / RECEIPT VIEW -->
+        <section id="view-receipt" class="hidden space-y-5">
+            <div class="bg-emerald-700 text-white rounded-2xl p-5 shadow-md flex items-center gap-4">
+                <div class="bg-white/20 p-3 rounded-full flex-shrink-0">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-lg font-extrabold tracking-tight">Order Saved to History!</h2>
+                    <p class="text-sm text-emerald-100 mt-0.5">Your order is safely stored. Click below to open your email app to <strong class="underline">Carnesdye@gmail.com</strong> or copy the receipt text.</p>
+                </div>
+            </div>
+
+            <!-- Formatted Receipt Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase tracking-wider">Order Summary Receipt</span>
+                    <span id="receipt-timestamp" class="text-xs font-mono text-slate-300"></span>
+                </div>
+                <div class="p-4">
+                    <pre id="receipt-text-preview" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs sm:text-sm font-mono text-slate-800 whitespace-pre-wrap break-words leading-relaxed"></pre>
+                </div>
+                <div class="px-4 pb-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <a id="receipt-mailto-btn" href="#" target="_top" onclick="triggerMailtoSafely(this.href, event)" class="py-3.5 px-3 bg-crimson-700 hover:bg-crimson-800 text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition text-center">
+                        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/></svg>
+                        Open Email App
+                    </a>
+                    <button type="button" onclick="copyReceiptText()" class="py-3.5 px-3 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition">
+                        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/></svg>
+                        Copy Order Text
+                    </button>
+                    <button type="button" onclick="switchTab('history')" class="py-3.5 px-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition">
+                        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        View Order History
+                    </button>
+                </div>
+            </div>
+
+            <button type="button" onclick="startNewOrder()" class="w-full py-4 px-6 bg-white hover:bg-slate-50 text-slate-900 border-2 border-slate-300 font-extrabold text-sm uppercase tracking-wider rounded-2xl shadow-sm transition">
+                + Create Another Order
+            </button>
+        </section>
+
+        <!-- VIEW 3: SAVED ORDERS HISTORY -->
+        <section id="view-history" class="hidden space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-900">Saved Orders History</h2>
+                    <p class="text-xs text-slate-500">Stored locally on this device for quick re-sending</p>
+                </div>
+                <button type="button" id="clear-history-btn" onclick="requestClearHistory()" class="hidden text-xs font-bold text-red-600 hover:text-red-800 bg-red-50 px-3 py-2 rounded-lg border border-red-200">
+                    Clear All
+                </button>
+            </div>
+
+            <!-- Custom Inline Confirmation Box for Clearing History (No confirm()) -->
+            <div id="clear-confirm-box" class="hidden bg-red-50 border-2 border-red-500 rounded-xl p-4">
+                <p class="text-sm font-bold text-red-900">Delete all saved orders from this device?</p>
+                <div class="mt-3 flex gap-2">
+                    <button type="button" onclick="confirmClearHistory()" class="px-4 py-2 bg-red-600 text-white text-xs font-extrabold rounded-lg">Yes, Delete All</button>
+                    <button type="button" onclick="cancelClearHistory()" class="px-4 py-2 bg-white text-slate-700 border border-slate-300 text-xs font-bold rounded-lg">Cancel</button>
+                </div>
+            </div>
+
+            <div id="history-list-container" class="space-y-4">
+                <!-- History items injected via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // STATE & CONFIGURATION
+        // ==========================================
+        const TARGET_EMAIL = 'Carnesdye@gmail.com';
+        const STORAGE_KEY = 'carnes_de_driver_orders_v1';
+        const MAX_BOXES_PER_ITEM = 100; // Practical safeguard for mobile DOM performance
+
+        let weightUnit = 'lbs'; // 'lbs' or 'kg'
+        let products = [];
+        let nextProductId = 1;
+        let lastGeneratedOrder = null;
+        let inMemoryOrders = []; // Guaranteed in-memory fallback when storage APIs are restricted
+
+        // ==========================================
+        // RESILIENT STORAGE LAYER (localStorage -> sessionStorage -> Memory)
+        // ==========================================
+        function loadInitialOrders() {
+            // 1. Try localStorage
+            try {
+                const rawLocal = window.localStorage.getItem(STORAGE_KEY);
+                if (rawLocal) {
+                    const parsed = JSON.parse(rawLocal);
+                    if (Array.isArray(parsed)) {
+                        inMemoryOrders = parsed;
+                        return inMemoryOrders;
+                    }
+                }
+            } catch (e) {
+                console.warn('localStorage read restricted, checking sessionStorage:', e);
+            }
+
+            // 2. Try sessionStorage backup
+            try {
+                const rawSession = window.sessionStorage.getItem(STORAGE_KEY);
+                if (rawSession) {
+                    const parsed = JSON.parse(rawSession);
+                    if (Array.isArray(parsed)) {
+                        inMemoryOrders = parsed;
+                        return inMemoryOrders;
+                    }
+                }
+            } catch (e) {
+                console.warn('sessionStorage read restricted, using in-memory store:', e);
+            }
+
+            return inMemoryOrders;
+        }
+
+        function persistOrders(ordersArray) {
+            inMemoryOrders = ordersArray;
+            const serialized = JSON.stringify(ordersArray);
+
+            try {
+                window.localStorage.setItem(STORAGE_KEY, serialized);
+            } catch (e) {
+                console.warn('localStorage write failed (sandboxed iframe/private mode):', e);
+            }
+
+            try {
+                window.sessionStorage.setItem(STORAGE_KEY, serialized);
+            } catch (e) {
+                console.warn('sessionStorage write failed:', e);
+            }
+        }
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load any persisted orders into memory first
+            loadInitialOrders();
+
+            // Initialize with one empty product card
+            addProductItem();
+            updateHistoryBadge();
+            renderHistoryList();
+        });
+
+        // ==========================================
+        // UNIT SWITCHING (LBS / KG)
+        // ==========================================
+        function setWeightUnit(unit) {
+            weightUnit = unit;
+            const lbsBtn = document.getElementById('unit-lbs');
+            const kgBtn = document.getElementById('unit-kg');
+
+            if (unit === 'lbs') {
+                lbsBtn.className = 'px-2.5 py-1 text-xs font-bold rounded-md bg-crimson-700 text-white transition';
+                kgBtn.className = 'px-2.5 py-1 text-xs font-bold rounded-md text-slate-400 hover:text-white transition';
+            } else {
+                kgBtn.className = 'px-2.5 py-1 text-xs font-bold rounded-md bg-crimson-700 text-white transition';
+                lbsBtn.className = 'px-2.5 py-1 text-xs font-bold rounded-md text-slate-400 hover:text-white transition';
+            }
+
+            document.querySelectorAll('.unit-label').forEach(el => {
+                el.textContent = unit;
+            });
+            recalculateTotals();
+        }
+
+        // ==========================================
+        // DYNAMIC PRODUCT & BOX WEIGHT MANAGEMENT
+        // ==========================================
+        function addProductItem() {
+            const id = nextProductId++;
+            products.push({
+                id: id,
+                name: '',
+                brand: '',
+                boxCount: '',
+                boxWeights: []
+            });
+            renderProducts();
+            updateProductCountLabel();
+        }
+
+        function removeProductItem(id) {
+            if (products.length <= 1) {
+                showToast('At least one product item is required.', 'error');
+                return;
+            }
+            products = products.filter(p => p.id !== id);
+            renderProducts();
+            updateProductCountLabel();
+            recalculateTotals();
+        }
+
+        function updateProductCountLabel() {
+            const label = document.getElementById('product-count-label');
+            if (label) {
+                label.textContent = `${products.length} ${products.length === 1 ? 'Item' : 'Items'}`;
+            }
+        }
+
+        function handleProductFieldChange(id, field, value) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+            product[field] = value;
+        }
+
+        function handleBoxCountChange(id, rawValue) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            if (rawValue === '') {
+                product.boxCount = '';
+                product.boxWeights = [];
+                renderBoxWeightsGrid(id);
+                recalculateTotals();
+                return;
+            }
+
+            let count = parseInt(rawValue, 10);
+            if (isNaN(count) || count < 0) {
+                count = 0;
+            } else if (count > MAX_BOXES_PER_ITEM) {
+                count = MAX_BOXES_PER_ITEM;
+                showToast(`Maximum ${MAX_BOXES_PER_ITEM} boxes per product line.`, 'info');
+                const inputEl = document.getElementById(`box-count-${id}`);
+                if (inputEl) inputEl.value = count;
+            }
+
+            product.boxCount = count;
+
+            // Resize boxWeights array while preserving existing entered weights
+            const currentWeights = Array.isArray(product.boxWeights) ? product.boxWeights : [];
+            const nextWeights = [];
+            for (let i = 0; i < count; i++) {
+                nextWeights.push(currentWeights[i] !== undefined ? currentWeights[i] : '');
+            }
+            product.boxWeights = nextWeights;
+
+            renderBoxWeightsGrid(id);
+            recalculateTotals();
+        }
+
+        function handleBoxWeightChange(productId, boxIndex, rawValue) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            product.boxWeights[boxIndex] = rawValue;
+
+            // Clear red error styling on input if valid number entered
+            const inputEl = document.getElementById(`box-weight-${productId}-${boxIndex}`);
+            const parsed = parseFloat(rawValue);
+            if (inputEl && !isNaN(parsed) && parsed > 0) {
+                inputEl.classList.remove('border-red-500', 'bg-red-50');
+                inputEl.classList.add('border-slate-300', 'bg-white');
+            }
+
+            recalculateTotals();
+        }
+
+        function renderProducts() {
+            const container = document.getElementById('products-container');
+            container.innerHTML = products.map((product, index) => {
+                const showRemove = products.length > 1;
+                return `
+                    <div id="product-card-${product.id}" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-slate-100 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                                Product #${index + 1}
+                            </span>
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs font-mono font-bold text-slate-600">
+                                    Subtotal: <span id="subtotal-weight-${product.id}" class="text-crimson-700">0.00</span> <span class="unit-label">${weightUnit}</span>
+                                </span>
+                                ${showRemove ? `
+                                    <button type="button" onclick="removeProductItem(${product.id})" class="text-xs font-bold text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded-lg border border-red-200 transition">
+                                        Remove
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <div class="p-4 space-y-4">
+                            <!-- Product Name & Brand Row -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div>
+                                    <label for="prod-name-${product.id}" class="block text-xs font-extrabold uppercase tracking-wide text-slate-700 mb-1.5">
+                                        Product Name <span class="text-crimson-600">*</span>
+                                    </label>
+                                    <input type="text" id="prod-name-${product.id}" list="meat-products-list"
+                                        value="${escapeHtml(product.name)}"
+                                        oninput="handleProductFieldChange(${product.id}, 'name', this.value)"
+                                        placeholder="e.g., Brisket, Shoulder, Pork Butt"
+                                        class="w-full h-12 px-3.5 bg-slate-50 border-2 border-slate-300 rounded-xl text-base font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-crimson-700 focus:bg-white transition">
+                                </div>
+
+                                <div>
+                                    <label for="prod-brand-${product.id}" class="block text-xs font-extrabold uppercase tracking-wide text-slate-700 mb-1.5">
+                                        Brand <span class="text-crimson-600">*</span>
+                                    </label>
+                                    <input type="text" id="prod-brand-${product.id}" list="meat-brands-list"
+                                        value="${escapeHtml(product.brand)}"
+                                        oninput="handleProductFieldChange(${product.id}, 'brand', this.value)"
+                                        placeholder="e.g., IBP, Excel, Swift"
+                                        class="w-full h-12 px-3.5 bg-slate-50 border-2 border-slate-300 rounded-xl text-base font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-crimson-700 focus:bg-white transition">
+                                </div>
+                            </div>
+
+                            <!-- Number of Boxes -->
+                            <div>
+                                <label for="box-count-${product.id}" class="block text-xs font-extrabold uppercase tracking-wide text-slate-700 mb-1.5">
+                                    Number of Boxes <span class="text-crimson-600">*</span>
+                                </label>
+                                <input type="number" id="box-count-${product.id}" min="1" max="${MAX_BOXES_PER_ITEM}" step="1" inputmode="numeric"
+                                    value="${product.boxCount}"
+                                    oninput="handleBoxCountChange(${product.id}, this.value)"
+                                    placeholder="Enter box count (e.g., 4)"
+                                    class="w-full h-12 px-3.5 bg-slate-50 border-2 border-slate-300 rounded-xl text-base font-mono font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-crimson-700 focus:bg-white transition">
+                            </div>
+
+                            <!-- Dynamic Box Weights Grid -->
+                            <div id="box-weights-wrapper-${product.id}" class="${product.boxWeights.length > 0 ? '' : 'hidden'} pt-2 border-t border-slate-200">
+                                <div class="flex items-center justify-between mb-2.5">
+                                    <span class="text-xs font-extrabold uppercase tracking-wide text-slate-800">
+                                        Individual Box Weights (<span class="unit-label">${weightUnit}</span>) <span class="text-crimson-600">*</span>
+                                    </span>
+                                    <span class="text-xs font-semibold text-slate-500">All fields required</span>
+                                </div>
+                                <div id="box-weights-grid-${product.id}" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                                    <!-- Box weight inputs injected here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Populate box weights grids for all rendered products
+            products.forEach(p => renderBoxWeightsGrid(p.id));
+            recalculateTotals();
+        }
+
+        function renderBoxWeightsGrid(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const wrapper = document.getElementById(`box-weights-wrapper-${productId}`);
+            const grid = document.getElementById(`box-weights-grid-${productId}`);
+            if (!wrapper || !grid) return;
+
+            if (!product.boxWeights || product.boxWeights.length === 0) {
+                wrapper.classList.add('hidden');
+                grid.innerHTML = '';
+                return;
+            }
+
+            wrapper.classList.remove('hidden');
+            grid.innerHTML = product.boxWeights.map((weightVal, idx) => `
+                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                    <label for="box-weight-${productId}-${idx}" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">
+                        Box ${idx + 1} Weight
+                    </label>
+                    <div class="relative">
+                        <input type="number" id="box-weight-${productId}-${idx}"
+                            step="0.01" min="0.01" inputmode="decimal"
+                            value="${escapeHtml(weightVal)}"
+                            oninput="handleBoxWeightChange(${productId}, ${idx}, this.value)"
+                            placeholder="0.00"
+                            class="w-full h-11 pl-3 pr-9 bg-white border-2 border-slate-300 rounded-lg text-sm font-mono font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-crimson-700 transition">
+                        <span class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-xs font-bold text-slate-400 unit-label">${weightUnit}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function recalculateTotals() {
+            let grandBoxes = 0;
+            let grandWeight = 0;
+
+            products.forEach(product => {
+                let itemSubtotal = 0;
+                const count = parseInt(product.boxCount, 10);
+                if (!isNaN(count) && count > 0) {
+                    grandBoxes += count;
+                }
+
+                if (Array.isArray(product.boxWeights)) {
+                    product.boxWeights.forEach(w => {
+                        const num = parseFloat(w);
+                        if (!isNaN(num) && num > 0) {
+                            itemSubtotal += num;
+                        }
+                    });
+                }
+
+                grandWeight += itemSubtotal;
+                const subEl = document.getElementById(`subtotal-weight-${product.id}`);
+                if (subEl) {
+                    subEl.textContent = itemSubtotal.toFixed(2);
+                }
+            });
+
+            const totalBoxesEl = document.getElementById('grand-total-boxes');
+            const totalWeightEl = document.getElementById('grand-total-weight');
+            if (totalBoxesEl) totalBoxesEl.textContent = grandBoxes;
+            if (totalWeightEl) totalWeightEl.textContent = grandWeight.toFixed(2);
+        }
+
+        // ==========================================
+        // STRICT VALIDATION & SAVE/SEND FLOW
+        // ==========================================
+        function handleSaveAndSend() {
+            const errors = [];
+            const driverSelect = document.getElementById('driver-select');
+            const clientInput = document.getElementById('client-input');
+            const driverErrEl = document.getElementById('error-driver');
+            const clientErrEl = document.getElementById('error-client');
+
+            const driver = driverSelect.value.trim();
+            const client = clientInput.value.trim();
+
+            // Reset field error highlights
+            driverSelect.classList.remove('border-red-500', 'bg-red-50');
+            clientInput.classList.remove('border-red-500', 'bg-red-50');
+            driverErrEl.classList.add('hidden');
+            clientErrEl.classList.add('hidden');
+
+            if (!driver) {
+                errors.push('Select a Driver Name.');
+                driverSelect.classList.add('border-red-500', 'bg-red-50');
+                driverErrEl.classList.remove('hidden');
+            }
+
+            if (!client) {
+                errors.push('Enter the Client / Business Name.');
+                clientInput.classList.add('border-red-500', 'bg-red-50');
+                clientErrEl.classList.remove('hidden');
+            }
+
+            const validatedProducts = [];
+            let grandBoxes = 0;
+            let grandWeight = 0;
+
+            products.forEach((product, idx) => {
+                const itemLabel = `Product #${idx + 1}`;
+                const nameEl = document.getElementById(`prod-name-${product.id}`);
+                const brandEl = document.getElementById(`prod-brand-${product.id}`);
+                const boxCountEl = document.getElementById(`box-count-${product.id}`);
+
+                if (nameEl) nameEl.classList.remove('border-red-500', 'bg-red-50');
+                if (brandEl) brandEl.classList.remove('border-red-500', 'bg-red-50');
+                if (boxCountEl) boxCountEl.classList.remove('border-red-500', 'bg-red-50');
+
+                const name = (product.name || '').trim();
+                const brand = (product.brand || '').trim();
+                const boxCount = parseInt(product.boxCount, 10);
+
+                if (!name) {
+                    errors.push(`${itemLabel}: Enter the product name (e.g., Brisket).`);
+                    if (nameEl) nameEl.classList.add('border-red-500', 'bg-red-50');
+                }
+
+                if (!brand) {
+                    errors.push(`${itemLabel}: Enter the brand.`);
+                    if (brandEl) brandEl.classList.add('border-red-500', 'bg-red-50');
+                }
+
+                if (isNaN(boxCount) || boxCount < 1) {
+                    errors.push(`${itemLabel}: Enter at least 1 box.`);
+                    if (boxCountEl) boxCountEl.classList.add('border-red-500', 'bg-red-50');
+                } else {
+                    const numericWeights = [];
+                    let missingOrInvalidBoxes = [];
+
+                    for (let b = 0; b < boxCount; b++) {
+                        const weightInputEl = document.getElementById(`box-weight-${product.id}-${b}`);
+                        if (weightInputEl) {
+                            weightInputEl.classList.remove('border-red-500', 'bg-red-50');
+                        }
+
+                        const rawVal = product.boxWeights[b];
+                        const parsedWeight = parseFloat(rawVal);
+
+                        if (rawVal === '' || rawVal === undefined || isNaN(parsedWeight) || parsedWeight <= 0) {
+                            missingOrInvalidBoxes.push(b + 1);
+                            if (weightInputEl) {
+                                weightInputEl.classList.add('border-red-500', 'bg-red-50');
+                            }
+                        } else {
+                            numericWeights.push(parsedWeight);
+                        }
+                    }
+
+                    if (missingOrInvalidBoxes.length > 0) {
+                        errors.push(`${itemLabel} (${name || 'Unnamed'}): Populate valid weights for Box ${missingOrInvalidBoxes.join(', ')}.`);
+                    } else if (name && brand) {
+                        const subtotalWeight = numericWeights.reduce((acc, val) => acc + val, 0);
+                        grandBoxes += boxCount;
+                        grandWeight += subtotalWeight;
+                        validatedProducts.push({
+                            name,
+                            brand,
+                            boxCount,
+                            boxWeights: numericWeights,
+                            subtotalWeight
+                        });
+                    }
+                }
+            });
+
+            const banner = document.getElementById('validation-banner');
+            const list = document.getElementById('validation-list');
+
+            if (errors.length > 0) {
+                list.innerHTML = errors.map(err => `<li>${escapeHtml(err)}</li>`).join('');
+                banner.classList.remove('hidden');
+                banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                showToast('Please complete all required fields & box weights.', 'error');
+                return;
+            }
+
+            banner.classList.add('hidden');
+
+            const now = new Date();
+            const timestamp = now.toLocaleString('en-US', {
+                month: 'short',
+                day: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            const orderRecord = {
+                id: 'ORD-' + Date.now(),
+                driver,
+                client,
+                timestamp,
+                unit: weightUnit,
+                products: validatedProducts,
+                grandBoxes,
+                grandWeight,
+                formattedText: '',
+                mailtoHref: ''
+            };
+
+            // 1. Format Plain-Text Email Body
+            const emailText = buildFormattedOrderText(orderRecord);
+            orderRecord.formattedText = emailText;
+
+            // 2. Construct Mailto Link
+            const subject = `New Order - ${client} - Driver: ${driver}`;
+            const mailtoHref = `mailto:${TARGET_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailText)}`;
+            orderRecord.mailtoHref = mailtoHref;
+
+            // 3. GUARANTEED SAVE FIRST: Persist to memory + storage & update Order History UI
+            saveOrderToStorage(orderRecord);
+            lastGeneratedOrder = orderRecord;
+            renderHistoryList();
+            updateHistoryBadge();
+
+            // 4. Show Confirmation / Receipt Screen immediately
+            showReceiptView(orderRecord);
+            showToast('Order saved to History! Opening email app...', 'success');
+
+            // 5. Non-blocking email dispatch after UI & storage are committed
+            setTimeout(() => {
+                triggerMailtoSafely(mailtoHref);
+            }, 150);
+        }
+
+        function triggerMailtoSafely(mailtoHref, event) {
+            if (event) event.preventDefault();
+            try {
+                const link = document.createElement('a');
+                link.href = mailtoHref;
+                link.target = '_top';
+                link.rel = 'noopener noreferrer';
+                link.style.display = 'none';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (err) {
+                try {
+                    window.open(mailtoHref, '_blank');
+                } catch (fallbackErr) {
+                    showToast('Use "Open Email App" or "Copy Order Text" below.', 'info');
+                }
+            }
+        }
+
+        function buildFormattedOrderText(order) {
+            const lines = [
+                '========================================',
+                'DISTRIBUIDORA DE CARNES D&E LLC',
+                'DRIVER ORDER DISPATCH',
+                '========================================',
+                `Driver Name : ${order.driver}`,
+                `Client Name : ${order.client}`,
+                `Date / Time : ${order.timestamp}`,
+                `Weight Unit : ${order.unit.toUpperCase()}`,
+                '----------------------------------------',
+                'ORDER ITEMS:',
+                ''
+            ];
+
+            order.products.forEach((item, idx) => {
+                lines.push(`${idx + 1}. ${item.name.toUpperCase()} (${item.brand})`);
+                lines.push(`   Boxes: ${item.boxCount}`);
+                item.boxWeights.forEach((w, bIdx) => {
+                    lines.push(`   - Box ${bIdx + 1}: ${w.toFixed(2)} ${order.unit}`);
+                });
+                lines.push(`   Subtotal Weight: ${item.subtotalWeight.toFixed(2)} ${order.unit}`);
+                lines.push('');
+            });
+
+            lines.push('========================================');
+            lines.push(`TOTAL BOXES  : ${order.grandBoxes}`);
+            lines.push(`GRAND WEIGHT : ${order.grandWeight.toFixed(2)} ${order.unit}`);
+            lines.push('========================================');
+
+            return lines.join('\n');
+        }
+
+        // ==========================================
+        // RECEIPT VIEW & CLIPBOARD
+        // ==========================================
+        function showReceiptView(order) {
+            document.getElementById('view-new-order').classList.add('hidden');
+            document.getElementById('view-history').classList.add('hidden');
+            document.getElementById('view-receipt').classList.remove('hidden');
+
+            document.getElementById('receipt-timestamp').textContent = order.timestamp;
+            document.getElementById('receipt-text-preview').textContent = order.formattedText;
+            document.getElementById('receipt-mailto-btn').href = order.mailtoHref;
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function copyReceiptText() {
+            if (!lastGeneratedOrder) return;
+            copyTextToClipboard(lastGeneratedOrder.formattedText);
+        }
+
+        function copyTextToClipboard(text) {
+            // Try modern Clipboard API first, then fallback to execCommand('copy')
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('Order details copied to clipboard!', 'success');
+                }).catch(() => {
+                    fallbackExecCommandCopy(text);
+                });
+            } else {
+                fallbackExecCommandCopy(text);
+            }
+        }
+
+        function fallbackExecCommandCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast('Order details copied to clipboard!', 'success');
+                } else {
+                    showToast('Unable to copy automatically. Please select text manually.', 'error');
+                }
+            } catch (err) {
+                showToast('Copy failed. Please copy from the preview box.', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function startNewOrder() {
+            document.getElementById('client-input').value = '';
+            document.getElementById('validation-banner').classList.add('hidden');
+            products = [];
+            nextProductId = 1;
+            addProductItem();
+            recalculateTotals();
+            switchTab('new-order');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // LOCAL STORAGE HISTORY MANAGEMENT
+        // ==========================================
+        function getStoredOrders() {
+            return inMemoryOrders;
+        }
+
+        function saveOrderToStorage(order) {
+            const updated = [order, ...inMemoryOrders].slice(0, 50);
+            persistOrders(updated);
+            updateHistoryBadge();
+        }
+
+        function deleteSingleOrder(orderId) {
+            const updated = inMemoryOrders.filter(o => o.id !== orderId);
+            persistOrders(updated);
+            updateHistoryBadge();
+            renderHistoryList();
+            showToast('Order removed from history.', 'info');
+        }
+
+        function updateHistoryBadge() {
+            const count = getStoredOrders().length;
+            document.getElementById('history-badge').textContent = count;
+        }
+
+        function renderHistoryList() {
+            const orders = getStoredOrders();
+            const container = document.getElementById('history-list-container');
+            const clearBtn = document.getElementById('clear-history-btn');
+
+            if (orders.length === 0) {
+                clearBtn.classList.add('hidden');
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+                        <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-800">No Saved Orders Yet</h3>
+                        <p class="text-xs text-slate-500 mt-1">Completed orders will appear here so you can review or re-send them anytime.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            clearBtn.classList.remove('hidden');
+            container.innerHTML = orders.map((order, idx) => {
+                const subject = `New Order - ${order.client} - Driver: ${order.driver}`;
+                const mailto = `mailto:${TARGET_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(order.formattedText)}`;
+                const itemBreakdown = order.products.map(p => {
+                    const weightsList = p.boxWeights.map((w, i) => `B${i + 1}: ${Number(w).toFixed(2)}`).join(', ');
+                    return `<div class="text-xs text-slate-700 py-1 border-b border-slate-100 last:border-b-0">
+                        <span class="font-bold text-slate-900">${p.boxCount}x ${escapeHtml(p.name)}</span> (${escapeHtml(p.brand)}) — 
+                        <span class="font-mono font-bold text-crimson-700">${Number(p.subtotalWeight).toFixed(2)} ${escapeHtml(order.unit)}</span>
+                        <div class="text-[11px] font-mono text-slate-500 mt-0.5">[${weightsList}]</div>
+                    </div>`;
+                }).join('');
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-extrabold uppercase text-crimson-700">Driver: ${escapeHtml(order.driver)}</span>
+                                <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(order.client)}</h3>
+                            </div>
+                            <div class="text-right">
+                                <span class="block text-xs font-mono text-slate-500">${escapeHtml(order.timestamp)}</span>
+                                <span class="inline-block mt-1 text-xs font-mono font-bold bg-slate-900 text-white px-2 py-0.5 rounded">
+                                    ${order.grandBoxes} Boxes • ${Number(order.grandWeight).toFixed(2)} ${escapeHtml(order.unit)}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="mb-3 bg-slate-50/70 rounded-xl px-3 py-2 border border-slate-200/80">
+                                ${itemBreakdown}
+                            </div>
+                            <div class="flex gap-2">
+                                <a href="${mailto}" target="_top" onclick="triggerMailtoSafely(this.href, event)" class="flex-1 py-2.5 px-3 bg-crimson-700 hover:bg-crimson-800 text-white text-xs font-extrabold uppercase tracking-wider rounded-xl text-center transition">
+                                    Re-Send Email
+                                </a>
+                                <button type="button" onclick="copyHistoryOrder(${idx})" class="py-2.5 px-3.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl border border-slate-300 transition">
+                                    Copy Receipt
+                                </button>
+                                <button type="button" onclick="deleteSingleOrder('${escapeHtml(order.id)}')" aria-label="Delete Order" class="py-2.5 px-3 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold rounded-xl border border-red-200 transition">
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function copyHistoryOrder(index) {
+            const orders = getStoredOrders();
+            if (orders[index]) {
+                copyTextToClipboard(orders[index].formattedText);
+            }
+        }
+
+        function requestClearHistory() {
+            document.getElementById('clear-confirm-box').classList.remove('hidden');
+        }
+
+        function cancelClearHistory() {
+            document.getElementById('clear-confirm-box').classList.add('hidden');
+        }
+
+        function confirmClearHistory() {
+            persistOrders([]);
+            document.getElementById('clear-confirm-box').classList.add('hidden');
+            updateHistoryBadge();
+            renderHistoryList();
+            showToast('Order history cleared.', 'info');
+        }
+
+        // ==========================================
+        // NAVIGATION & TOAST HELPERS
+        // ==========================================
+        function switchTab(tabName) {
+            const newOrderView = document.getElementById('view-new-order');
+            const receiptView = document.getElementById('view-receipt');
+            const historyView = document.getElementById('view-history');
+
+            const tabNewBtn = document.getElementById('tab-new-order');
+            const tabHistBtn = document.getElementById('tab-history');
+
+            if (tabName === 'new-order') {
+                newOrderView.classList.remove('hidden');
+                receiptView.classList.add('hidden');
+                historyView.classList.add('hidden');
+
+                tabNewBtn.className = 'flex-1 py-3 text-sm font-bold text-center border-b-2 border-crimson-600 text-white flex items-center justify-center gap-2';
+                tabHistBtn.className = 'flex-1 py-3 text-sm font-bold text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-2';
+            } else {
+                newOrderView.classList.add('hidden');
+                receiptView.classList.add('hidden');
+                historyView.classList.remove('hidden');
+
+                tabHistBtn.className = 'flex-1 py-3 text-sm font-bold text-center border-b-2 border-crimson-600 text-white flex items-center justify-center gap-2';
+                tabNewBtn.className = 'flex-1 py-3 text-sm font-bold text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-2';
+
+                renderHistoryList();
+            }
+        }
+
+        let toastTimeout = null;
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const box = document.getElementById('toast-box');
+            const icon = document.getElementById('toast-icon');
+            const msgEl = document.getElementById('toast-message');
+
+            msgEl.textContent = message;
+
+            if (type === 'error') {
+                box.className = 'bg-slate-900 text-white px-4 py-3.5 rounded-xl shadow-2xl border-l-4 border-red-500 flex items-start gap-3';
+                icon.innerHTML = `<svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>`;
+            } else if (type === 'success') {
+                box.className = 'bg-slate-900 text-white px-4 py-3.5 rounded-xl shadow-2xl border-l-4 border-emerald-500 flex items-start gap-3';
+                icon.innerHTML = `<svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+            } else {
+                box.className = 'bg-slate-900 text-white px-4 py-3.5 rounded-xl shadow-2xl border-l-4 border-crimson-500 flex items-start gap-3';
+                icon.innerHTML = `<svg class="w-5 h-5 text-crimson-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/></svg>`;
+            }
+
+            container.classList.remove('opacity-0', '-translate-y-4');
+            container.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                container.classList.remove('opacity-100', 'translate-y-0');
+                container.classList.add('opacity-0', '-translate-y-4');
+            }, 3500);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
