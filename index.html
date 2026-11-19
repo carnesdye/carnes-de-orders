@@ -41,7 +41,6 @@
         <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
             <div class="flex items-center space-x-3">
                 <div class="bg-crimson-700 p-2 rounded-lg shadow-inner">
-                    <!-- Truck / Box Icon -->
                     <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
                     </svg>
@@ -52,10 +51,15 @@
                 </div>
             </div>
             
-            <!-- Unit Toggle (lbs / kg) -->
-            <div class="flex items-center bg-slate-800 p-1 rounded-lg border border-slate-700">
-                <button type="button" id="unit-lbs" onclick="setWeightUnit('lbs')" class="px-2.5 py-1 text-xs font-bold rounded-md bg-crimson-700 text-white transition">LBS</button>
-                <button type="button" id="unit-kg" onclick="setWeightUnit('kg')" class="px-2.5 py-1 text-xs font-bold rounded-md text-slate-400 hover:text-white transition">KG</button>
+            <!-- Language Toggle & Fixed Weight Unit Badge -->
+            <div class="flex items-center gap-2">
+                <div class="flex items-center bg-slate-800 p-1 rounded-lg border border-slate-700" role="group" aria-label="Language Toggle">
+                    <button type="button" id="lang-en" onclick="setLanguage('en')" class="px-2 py-1 text-xs font-extrabold rounded bg-crimson-700 text-white transition">EN</button>
+                    <button type="button" id="lang-es" onclick="setLanguage('es')" class="px-2 py-1 text-xs font-extrabold rounded text-slate-400 hover:text-white transition">ES</button>
+                </div>
+                <div class="bg-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-700">
+                    <span id="unit-badge-text" class="text-xs font-extrabold tracking-wider text-slate-200">UNIT: LBS</span>
+                </div>
             </div>
         </div>
 
@@ -63,17 +67,17 @@
         <nav class="max-w-2xl mx-auto px-4 flex border-t border-slate-800 bg-slate-900/95">
             <button type="button" id="tab-new-order" onclick="switchTab('new-order')" class="flex-1 py-3 text-sm font-bold text-center border-b-2 border-crimson-600 text-white flex items-center justify-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                New Order
+                <span id="tab-new-order-label">New Order</span>
             </button>
             <button type="button" id="tab-history" onclick="switchTab('history')" class="flex-1 py-3 text-sm font-bold text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                Order History
+                <span id="tab-history-label">Order History</span>
                 <span id="history-badge" class="bg-slate-700 text-slate-200 text-xs px-2 py-0.5 rounded-full font-mono">0</span>
             </button>
         </nav>
     </header>
 
-    <!-- Toast / Notification Banner (Replaces alert()) -->
+    <!-- Toast / Notification Banner -->
     <div id="toast-container" class="fixed top-28 left-1/2 transform -translate-x-1/2 z-50 w-11/12 max-w-md pointer-events-none transition-all duration-300 opacity-0 -translate-y-4">
         <div id="toast-box" class="bg-slate-900 text-white px-4 py-3.5 rounded-xl shadow-2xl border-l-4 border-crimson-600 flex items-start gap-3">
             <div id="toast-icon" class="mt-0.5 flex-shrink-0"></div>
@@ -87,14 +91,14 @@
         <!-- VIEW 1: NEW ORDER FORM -->
         <section id="view-new-order" class="space-y-5">
             
-            <!-- Validation Error Summary Banner (Hidden by default) -->
+            <!-- Validation Error Summary Banner -->
             <div id="validation-banner" class="hidden bg-red-50 border-2 border-red-600 rounded-xl p-4 shadow-sm">
                 <div class="flex items-start gap-3">
                     <svg class="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
                     </svg>
                     <div>
-                        <h3 class="text-sm font-extrabold text-red-900 uppercase tracking-wide">Action Required Before Saving</h3>
+                        <h3 id="validation-banner-title" class="text-sm font-extrabold text-red-900 uppercase tracking-wide">Action Required Before Saving</h3>
                         <ul id="validation-list" class="mt-1.5 text-sm text-red-800 list-disc list-inside space-y-1 font-medium"></ul>
                     </div>
                 </div>
@@ -105,41 +109,44 @@
                 <div class="bg-slate-800 px-4 py-3 border-b border-slate-700 flex items-center justify-between">
                     <h2 class="text-sm font-extrabold text-white uppercase tracking-wider flex items-center gap-2">
                         <span class="bg-crimson-600 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">1</span>
-                        Route & Client Details
+                        <span id="section-1-title">Route & Client Details</span>
                     </h2>
-                    <span class="text-xs text-slate-400 font-medium">* Required</span>
+                    <span id="required-label" class="text-xs text-slate-400 font-medium">* Required</span>
                 </div>
                 
                 <div class="p-4 space-y-4">
-                    <!-- Driver Name Dropdown -->
+                    <!-- Driver Name Selector & Custom Write-In -->
                     <div>
-                        <label for="driver-select" class="block text-sm font-bold text-slate-800 mb-1.5">
-                            Driver Name <span class="text-crimson-600">*</span>
+                        <label for="driver-input" class="block text-sm font-bold text-slate-800 mb-1.5">
+                            <span id="driver-label-text">Driver Name</span> <span class="text-crimson-600">*</span>
                         </label>
+                        <datalist id="drivers-list">
+                            <option value="Juan">
+                            <option value="Roberto">
+                            <option value="Josue">
+                            <option value="Carlos">
+                            <option value="Alex">
+                            <option value="Alberto">
+                            <option value="Anthony">
+                            <option value="Homero">
+                            <option value="Jose Luis">
+                        </datalist>
                         <div class="relative">
-                            <select id="driver-select" class="w-full h-12 px-4 pr-10 bg-slate-50 border-2 border-slate-300 rounded-xl text-base font-semibold text-slate-900 focus:outline-none focus:border-crimson-700 focus:bg-white appearance-none transition">
-                                <option value="">-- Select Driver --</option>
-                                <option value="Juan">Juan</option>
-                                <option value="Roberto">Roberto</option>
-                                <option value="Josue">Josue</option>
-                                <option value="Carlos">Carlos</option>
-                                <option value="Alex">Alex</option>
-                                <option value="Homero">Homero</option>
-                                <option value="Jose Luis">Jose Luis</option>
-                                <option value="Anthony">Anthony</option>
-                                <option value="Alberto">Alberto</option>
-                            </select>
-                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-600">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+                            <input type="text" id="driver-input" list="drivers-list" placeholder="Select or type driver name..." autocomplete="name"
+                                oninput="clearDriverValidationError()"
+                                class="w-full h-12 px-4 pr-10 bg-slate-50 border-2 border-slate-300 rounded-xl text-base font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-crimson-700 focus:bg-white transition">
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
                             </div>
                         </div>
-                        <p id="error-driver" class="hidden text-xs font-bold text-red-600 mt-1">Please select a driver.</p>
+                        <p id="driver-helper-text" class="text-[11px] text-slate-500 font-medium mt-1">Tap to pick from list or type any driver name directly.</p>
+                        <p id="error-driver" class="hidden text-xs font-bold text-red-600 mt-1">Please select or enter a driver name.</p>
                     </div>
 
                     <!-- Client Name Input -->
                     <div>
                         <label for="client-input" class="block text-sm font-bold text-slate-800 mb-1.5">
-                            Client / Business Name <span class="text-crimson-600">*</span>
+                            <span id="client-label-text">Client / Business Name</span> <span class="text-crimson-600">*</span>
                         </label>
                         <input type="text" id="client-input" placeholder="e.g., El Rancho Meat Market" autocomplete="organization"
                             class="w-full h-12 px-4 bg-slate-50 border-2 border-slate-300 rounded-xl text-base font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-crimson-700 focus:bg-white transition">
@@ -152,7 +159,7 @@
             <div class="flex items-center justify-between pt-1">
                 <h2 class="text-base font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-2">
                     <span class="bg-slate-900 text-white w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">2</span>
-                    Meat Products & Box Weights
+                    <span id="section-2-title">Meat Products & Box Weights</span>
                 </h2>
                 <span id="product-count-label" class="text-xs font-bold bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">1 Item</span>
             </div>
@@ -190,33 +197,31 @@
             </datalist>
 
             <!-- Dynamic Product Cards Container -->
-            <div id="products-container" class="space-y-5">
-                <!-- Product cards injected via JS -->
-            </div>
+            <div id="products-container" class="space-y-5"></div>
 
             <!-- Add Another Product Button -->
             <button type="button" onclick="addProductItem()" class="w-full py-3.5 px-4 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-900 font-extrabold text-sm uppercase tracking-wider rounded-xl border-2 border-dashed border-slate-400 hover:border-crimson-700 flex items-center justify-center gap-2 transition shadow-sm">
                 <svg class="w-5 h-5 text-crimson-700" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                 </svg>
-                Add Another Product
+                <span id="add-product-btn-text">Add Another Product</span>
             </button>
 
             <!-- Order Summary & Grand Total Card -->
             <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-lg border border-slate-800">
                 <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-3">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Order Grand Totals</span>
-                    <span class="text-xs font-semibold text-crimson-400">To: Carnesdye@gmail.com</span>
+                    <span id="grand-totals-title" class="text-xs font-bold uppercase tracking-wider text-slate-400">Order Grand Totals</span>
+                    <span id="grand-totals-to" class="text-xs font-semibold text-crimson-400">To: Carnesdye@gmail.com</span>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                     <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
-                        <div class="text-xs text-slate-400 font-semibold uppercase">Total Boxes</div>
+                        <div id="total-boxes-label" class="text-xs text-slate-400 font-semibold uppercase">Total Boxes</div>
                         <div id="grand-total-boxes" class="text-2xl font-mono font-bold text-white mt-0.5">0</div>
                     </div>
                     <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
-                        <div class="text-xs text-slate-400 font-semibold uppercase">Grand Weight</div>
+                        <div id="grand-weight-label" class="text-xs text-slate-400 font-semibold uppercase">Grand Weight</div>
                         <div class="text-2xl font-mono font-bold text-emerald-400 mt-0.5">
-                            <span id="grand-total-weight">0.00</span> <span class="text-sm font-sans font-bold unit-label">lbs</span>
+                            <span id="grand-total-weight">0.00</span> <span class="text-sm font-sans font-bold">lbs</span>
                         </div>
                     </div>
                 </div>
@@ -224,14 +229,14 @@
 
             <!-- Primary Submit Action -->
             <div class="pt-1 space-y-3">
-                <button type="button" onclick="handleSaveAndSend()" class="w-full py-4 px-6 bg-crimson-700 hover:bg-crimson-800 active:bg-crimson-900 text-white font-extrabold text-base uppercase tracking-wider rounded-2xl shadow-lg shadow-crimson-900/20 flex items-center justify-center gap-3 transition transform active:scale-[0.99]">
+                <button type="button" id="submit-order-btn" onclick="handleSaveAndSend()" class="w-full py-4 px-6 bg-crimson-700 hover:bg-crimson-800 active:bg-crimson-900 text-white font-extrabold text-base uppercase tracking-wider rounded-2xl shadow-lg shadow-crimson-900/20 flex items-center justify-center gap-3 transition transform active:scale-[0.99]">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    Save & Send Order
+                    <span id="submit-order-btn-text">Save Order to History</span>
                 </button>
-                <p class="text-center text-xs text-slate-500 font-medium">
-                    Validates all box weights, saves to history, and opens email to <strong class="text-slate-700">Carnesdye@gmail.com</strong>
+                <p id="submit-helper-text" class="text-center text-xs text-slate-500 font-medium">
+                    Validates all box weights and saves to <strong class="text-slate-700">Order History</strong> to send together at the end of the day.
                 </p>
             </div>
         </section>
@@ -245,65 +250,130 @@
                     </svg>
                 </div>
                 <div>
-                    <h2 class="text-lg font-extrabold tracking-tight">Order Saved to History!</h2>
-                    <p class="text-sm text-emerald-100 mt-0.5">Your order is safely stored. Click below to open your email app to <strong class="underline">Carnesdye@gmail.com</strong> or copy the receipt text.</p>
+                    <h2 id="receipt-banner-title" class="text-lg font-extrabold tracking-tight">Order Saved to History!</h2>
+                    <p id="receipt-banner-subtitle" class="text-sm text-emerald-100 mt-0.5">Saved safely without opening email yet. Go to <strong>Order History</strong> at the end of the day to send all orders in one email.</p>
                 </div>
             </div>
 
             <!-- Formatted Receipt Card -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                 <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
-                    <span class="text-xs font-extrabold uppercase tracking-wider">Order Summary Receipt</span>
+                    <span id="receipt-card-title" class="text-xs font-extrabold uppercase tracking-wider">Saved Order Receipt</span>
                     <span id="receipt-timestamp" class="text-xs font-mono text-slate-300"></span>
                 </div>
                 <div class="p-4">
                     <pre id="receipt-text-preview" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs sm:text-sm font-mono text-slate-800 whitespace-pre-wrap break-words leading-relaxed"></pre>
                 </div>
-                <div class="px-4 pb-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <a id="receipt-mailto-btn" href="#" target="_top" onclick="triggerMailtoSafely(this.href, event)" class="py-3.5 px-3 bg-crimson-700 hover:bg-crimson-800 text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition text-center">
-                        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/></svg>
-                        Open Email App
-                    </a>
+                <div class="px-4 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <button type="button" onclick="copyReceiptText()" class="py-3.5 px-3 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition">
                         <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/></svg>
-                        Copy Order Text
+                        <span id="copy-order-btn-text">Copy Order Text</span>
                     </button>
                     <button type="button" onclick="switchTab('history')" class="py-3.5 px-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition">
                         <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        View Order History
+                        <span id="view-history-btn-text">View Order History</span>
                     </button>
                 </div>
             </div>
 
-            <button type="button" onclick="startNewOrder()" class="w-full py-4 px-6 bg-white hover:bg-slate-50 text-slate-900 border-2 border-slate-300 font-extrabold text-sm uppercase tracking-wider rounded-2xl shadow-sm transition">
+            <button type="button" id="create-another-btn" onclick="startNewOrder()" class="w-full py-4 px-6 bg-white hover:bg-slate-50 text-slate-900 border-2 border-slate-300 font-extrabold text-sm uppercase tracking-wider rounded-2xl shadow-sm transition">
                 + Create Another Order
             </button>
         </section>
 
-        <!-- VIEW 3: SAVED ORDERS HISTORY -->
+        <!-- VIEW 3: SAVED ORDERS HISTORY & OFFICE SYNC -->
         <section id="view-history" class="hidden space-y-4">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <h2 class="text-lg font-extrabold text-slate-900">Saved Orders History</h2>
-                    <p class="text-xs text-slate-500">Stored locally on this device for quick re-sending</p>
+                    <div class="flex items-center gap-2">
+                        <h2 id="history-page-title" class="text-lg font-extrabold text-slate-900">Saved Orders History</h2>
+                        <span id="cloud-sync-badge" class="hidden text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-300">Office Synced</span>
+                    </div>
+                    <p id="history-subtitle" class="text-xs text-slate-500">Stored on this device for end-of-day batch email dispatch</p>
                 </div>
-                <button type="button" id="clear-history-btn" onclick="requestClearHistory()" class="hidden text-xs font-bold text-red-600 hover:text-red-800 bg-red-50 px-3 py-2 rounded-lg border border-red-200">
-                    Clear All
-                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="refresh-cloud-btn" onclick="syncFromGoogleSheet(true)" class="hidden text-xs font-bold text-slate-700 hover:text-slate-900 bg-white px-3 py-2 rounded-lg border border-slate-300 shadow-sm">
+                        Refresh
+                    </button>
+                    <button type="button" id="office-sync-btn" onclick="toggleCloudSettings()" class="text-xs font-bold text-slate-700 hover:text-slate-900 bg-white px-3 py-2 rounded-lg border border-slate-300 shadow-sm">
+                        Office Sync
+                    </button>
+                    <button type="button" id="clear-history-btn" onclick="requestClearHistory()" class="hidden text-xs font-bold text-red-600 hover:text-red-800 bg-red-50 px-3 py-2 rounded-lg border border-red-200">
+                        Clear Local
+                    </button>
+                </div>
             </div>
 
-            <!-- Custom Inline Confirmation Box for Clearing History (No confirm()) -->
+            <!-- End of Day Batch Email Dispatch Card -->
+            <div id="batch-email-card" class="hidden bg-slate-900 text-white rounded-2xl p-4 shadow-md border border-slate-800 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span id="eod-badge-label" class="text-[11px] font-extrabold uppercase tracking-wider text-crimson-400">End of Day Dispatch</span>
+                        <h3 id="batch-summary-title" class="text-base font-extrabold text-white mt-0.5">0 Orders Ready to Send</h3>
+                    </div>
+                    <div class="text-right">
+                        <span id="batch-summary-totals" class="text-xs font-mono font-bold bg-slate-800 text-emerald-400 px-2.5 py-1 rounded-lg border border-slate-700">0 Boxes • 0.00 lbs</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button type="button" onclick="sendAllHistoryOrdersEmail()" class="sm:col-span-2 py-3.5 px-4 bg-crimson-700 hover:bg-crimson-800 active:bg-crimson-900 text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow flex items-center justify-center gap-2 transition">
+                        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                        </svg>
+                        <span id="send-all-email-btn-text">Send All Orders in One Email</span>
+                    </button>
+                    <button type="button" onclick="copyAllHistoryOrdersText()" class="py-3.5 px-3 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm rounded-xl border border-slate-700 flex items-center justify-center gap-2 transition">
+                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/></svg>
+                        <span id="copy-full-report-btn-text">Copy Full Report</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Office Google Sheets Sync Panel -->
+            <div id="cloud-settings-panel" class="hidden bg-white border-2 border-slate-300 rounded-2xl p-4 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 id="cloud-panel-title" class="text-sm font-extrabold text-slate-900">Google Sheets Office Sync & Auto-Email</h3>
+                    <button type="button" id="cloud-close-btn" onclick="toggleCloudSettings()" class="text-xs font-bold text-slate-500 hover:text-slate-800">Close</button>
+                </div>
+                <p id="cloud-panel-desc" class="text-xs text-slate-600 leading-relaxed">
+                    Paste your Google Apps Script Web App URL below to automatically log every driver's order to your master Google Sheet and email <strong>Carnesdye@gmail.com</strong> in the background.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="url" id="google-sheet-url-input" placeholder="https://script.google.com/macros/s/.../exec"
+                        class="flex-1 h-10 px-3 bg-slate-50 border border-slate-300 rounded-lg text-xs font-mono text-slate-900 focus:outline-none focus:border-crimson-700">
+                    <button type="button" id="cloud-save-btn" onclick="saveGoogleSheetUrl()" class="px-4 h-10 bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold rounded-lg transition">
+                        Save URL
+                    </button>
+                </div>
+            </div>
+
+            <!-- Driver Filter Bar -->
+            <div class="bg-white rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-3">
+                <label id="filter-driver-label" for="history-driver-filter" class="text-xs font-bold text-slate-700 uppercase tracking-wide">Filter Driver:</label>
+                <select id="history-driver-filter" onchange="renderHistoryList()" class="h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-slate-900 focus:outline-none focus:border-crimson-700">
+                    <option value="ALL">All Drivers</option>
+                    <option value="Juan">Juan</option>
+                    <option value="Roberto">Roberto</option>
+                    <option value="Josue">Josue</option>
+                    <option value="Carlos">Carlos</option>
+                    <option value="Alex">Alex</option>
+                    <option value="Alberto">Alberto</option>
+                    <option value="Anthony">Anthony</option>
+                    <option value="Homero">Homero</option>
+                    <option value="Jose Luis">Jose Luis</option>
+                </select>
+            </div>
+
+            <!-- Custom Inline Confirmation Box for Clearing History -->
             <div id="clear-confirm-box" class="hidden bg-red-50 border-2 border-red-500 rounded-xl p-4">
-                <p class="text-sm font-bold text-red-900">Delete all saved orders from this device?</p>
+                <p id="clear-confirm-text" class="text-sm font-bold text-red-900">Delete all locally cached orders from this device?</p>
                 <div class="mt-3 flex gap-2">
-                    <button type="button" onclick="confirmClearHistory()" class="px-4 py-2 bg-red-600 text-white text-xs font-extrabold rounded-lg">Yes, Delete All</button>
-                    <button type="button" onclick="cancelClearHistory()" class="px-4 py-2 bg-white text-slate-700 border border-slate-300 text-xs font-bold rounded-lg">Cancel</button>
+                    <button type="button" id="clear-confirm-yes" onclick="confirmClearHistory()" class="px-4 py-2 bg-red-600 text-white text-xs font-extrabold rounded-lg">Yes, Delete All</button>
+                    <button type="button" id="clear-confirm-cancel" onclick="cancelClearHistory()" class="px-4 py-2 bg-white text-slate-700 border border-slate-300 text-xs font-bold rounded-lg">Cancel</button>
                 </div>
             </div>
 
-            <div id="history-list-container" class="space-y-4">
-                <!-- History items injected via JS -->
-            </div>
+            <div id="history-list-container" class="space-y-4"></div>
         </section>
 
     </main>
@@ -314,19 +384,371 @@
         // ==========================================
         const TARGET_EMAIL = 'Carnesdye@gmail.com';
         const STORAGE_KEY = 'carnes_de_driver_orders_v1';
-        const MAX_BOXES_PER_ITEM = 100; // Practical safeguard for mobile DOM performance
+        const CLOUD_URL_KEY = 'carnes_de_google_sheet_url_v1';
+        const LANG_KEY = 'carnes_de_lang_v1';
+        const DEFAULT_GOOGLE_SHEET_URL = ''; // Paste your Google Apps Script Web App URL here to enable across all drivers
+        const MAX_BOXES_PER_ITEM = 100;
 
-        let weightUnit = 'lbs'; // 'lbs' or 'kg'
+        const TRANSLATIONS = {
+            en: {
+                unitBadge: 'UNIT: LBS',
+                tabNewOrder: 'New Order',
+                tabHistory: 'Order History',
+                validationTitle: 'Action Required Before Saving',
+                section1Title: 'Route & Client Details',
+                requiredLabel: '* Required',
+                driverLabel: 'Driver Name',
+                driverPlaceholder: 'Select or type driver name...',
+                driverHelper: 'Tap to pick from list or type any driver name directly.',
+                errorDriver: 'Please select or enter a driver name.',
+                clientLabel: 'Client / Business Name',
+                clientPlaceholder: 'e.g., El Rancho Meat Market',
+                errorClient: 'Client name is required.',
+                section2Title: 'Meat Products & Box Weights',
+                itemSingular: 'Item',
+                itemPlural: 'Items',
+                productHeader: 'Product',
+                removeBtn: 'Remove',
+                productNameLabel: 'Product Name',
+                productNamePlaceholder: 'e.g., Brisket, Shoulder, Pork Butt',
+                brandLabel: 'Brand',
+                brandPlaceholder: 'e.g., IBP, Excel, Swift',
+                boxCountLabel: 'Number of Boxes',
+                boxCountPlaceholder: 'Enter number of boxes (e.g., 4)',
+                sameWeightToggle: 'Same Weight',
+                uniformWeightPlaceholder: 'Weight/box (e.g., 60)',
+                fillAllBtn: 'Fill All',
+                toastUniformFilled: 'Filled {count} boxes with {weight} lbs each!',
+                toastEnterUniformWeight: 'Enter a valid box weight first.',
+                boxEmptyHelper: 'Enter the <strong>Number of Boxes</strong> above to generate individual box weight fields.',
+                individualWeightsTitle: 'Individual Box Weights',
+                boxSingular: 'Box',
+                boxPlural: 'Boxes',
+                requiredParen: 'Required',
+                boxWeightLabel: 'Box {n} Weight',
+                addProductBtn: 'Add Another Product',
+                grandTotalsTitle: 'Order Grand Totals',
+                grandTotalsTo: 'To: Carnesdye@gmail.com',
+                totalBoxesLabel: 'Total Boxes',
+                grandWeightLabel: 'Grand Weight',
+                saveOrderBtn: 'Save Order to History',
+                savingSyncingBtn: 'Saving & Syncing...',
+                submitHelper: 'Validates all box weights and saves to <strong class="text-slate-700">Order History</strong> to send together at the end of the day.',
+                receiptSavedTitle: 'Order Saved to History!',
+                receiptSavedSub: 'Saved safely without opening email yet. Go to <strong>Order History</strong> at the end of the day to send all orders in one email.',
+                receiptSyncedTitle: 'Order Saved & Synced to Office!',
+                receiptSyncedSub: 'Saved to <strong>Order History</strong> and logged to your Office Sheet. Send all orders together in one email at the end of the day.',
+                receiptCardTitle: 'Saved Order Receipt',
+                copyOrderBtn: 'Copy Order Text',
+                viewHistoryBtn: 'View Order History',
+                createAnotherBtn: '+ Create Another Order',
+                historyPageTitle: 'Saved Orders History',
+                cloudSyncedBadge: 'Office Synced',
+                historySubLocal: 'Stored on this device for end-of-day batch email dispatch',
+                historySubCloud: 'Synced across all drivers via Carnes D&E Master Google Sheet',
+                refreshBtn: 'Refresh',
+                officeSyncBtn: 'Office Sync',
+                clearLocalBtn: 'Clear Local',
+                eodBadge: 'End of Day Dispatch',
+                orderSingular: 'Order',
+                orderPlural: 'Orders',
+                readyToSend: 'Ready to Send',
+                sendAllEmailBtn: 'Send All Orders in One Email',
+                copyFullReportBtn: 'Copy Full Report',
+                cloudPanelTitle: 'Google Sheets Office Sync & Auto-Email',
+                closeBtn: 'Close',
+                cloudPanelDesc: 'Paste your Google Apps Script Web App URL below to automatically log every driver\'s order to your master Google Sheet and email <strong>Carnesdye@gmail.com</strong> in the background.',
+                saveUrlBtn: 'Save URL',
+                filterDriverLabel: 'Filter Driver:',
+                allDriversOption: 'All Drivers',
+                clearConfirmText: 'Delete all locally cached orders from this device?',
+                clearConfirmYes: 'Yes, Delete All',
+                clearConfirmCancel: 'Cancel',
+                noOrdersTitle: 'No Orders Found',
+                noOrdersSub: 'Saved orders will appear here so you can send them all in one email at the end of the day.',
+                driverPrefix: 'Driver',
+                productSingular: 'Product',
+                productPlural: 'Products',
+                viewDetails: 'View Details',
+                hideDetails: 'Hide Details',
+                sendSingleEmail: 'Send Single Email',
+                copyReceipt: 'Copy Receipt',
+                deleteBtn: 'Delete',
+                errSelectDriver: 'Select or enter a Driver Name.',
+                errEnterClient: 'Enter the Client / Business Name.',
+                errProductName: '{label}: Enter the Product Name (e.g., Brisket).',
+                errBrand: '{label}: Enter the Brand.',
+                errBoxCount: '{label}: Enter a valid Number of Boxes (at least 1).',
+                errMissingWeights: '{label} ({name}): Populate valid weights for {boxes}.',
+                unnamed: 'Unnamed',
+                toastMinProduct: 'At least one product item is required.',
+                toastMaxBoxes: 'Maximum {max} boxes per product line.',
+                toastCannotSave: 'Cannot save: {count} required {fieldWord} attention.',
+                toastFieldSingular: 'field needs',
+                toastFieldPlural: 'fields need',
+                toastSavedSynced: 'Order saved to History & synced to Office!',
+                toastSavedHistory: 'Order saved to History! Send all orders at the end of the day.',
+                toastEmailBlocked: 'Use "Copy Full Report" if your browser blocks email links.',
+                toastNoOrdersSend: 'No saved orders to send.',
+                toastNoOrdersCopy: 'No saved orders to copy.',
+                toastOpeningEmailAll: 'Opening email with all {count} orders...',
+                toastCopied: 'Order report copied to clipboard!',
+                toastCopyManual: 'Unable to copy automatically. Please select text manually.',
+                toastCopyFailed: 'Copy failed. Please copy from the preview box.',
+                toastSyncConnected: 'Office Sync connected! Fetching shared orders...',
+                toastSyncCleared: 'Office Sync URL cleared.',
+                toastSyncedCount: 'Synced {count} office orders!',
+                toastSyncError: 'Could not fetch from Google Sheet. Check Web App permissions.',
+                toastOrderRemoved: 'Order removed from device list.',
+                toastHistoryCleared: 'Local order history cleared.'
+            },
+            es: {
+                unitBadge: 'UNIDAD: LBS',
+                tabNewOrder: 'Nueva Orden',
+                tabHistory: 'Historial',
+                validationTitle: 'Acción Requerida Antes de Guardar',
+                section1Title: 'Detalles de Ruta y Cliente',
+                requiredLabel: '* Requerido',
+                driverLabel: 'Nombre del Chofer',
+                driverPlaceholder: 'Seleccione o escriba el chofer...',
+                driverHelper: 'Toque para elegir de la lista o escriba el nombre directamente.',
+                errorDriver: 'Por favor seleccione o escriba el nombre del chofer.',
+                clientLabel: 'Nombre del Cliente / Negocio',
+                clientPlaceholder: 'ej., Carnicería El Rancho',
+                errorClient: 'El nombre del cliente es obligatorio.',
+                section2Title: 'Productos y Pesos por Caja',
+                itemSingular: 'Producto',
+                itemPlural: 'Productos',
+                productHeader: 'Producto',
+                removeBtn: 'Eliminar',
+                productNameLabel: 'Nombre del Producto',
+                productNamePlaceholder: 'ej., Brisket, Shoulder, Pork Butt',
+                brandLabel: 'Marca',
+                brandPlaceholder: 'ej., IBP, Excel, Swift',
+                boxCountLabel: 'Número de Cajas',
+                boxCountPlaceholder: 'Ingrese número de cajas (ej., 4)',
+                sameWeightToggle: 'Mismo Peso',
+                uniformWeightPlaceholder: 'Peso/caja (ej., 60)',
+                fillAllBtn: 'Llenar Todas',
+                toastUniformFilled: '¡Se llenaron {count} cajas con {weight} lbs cada una!',
+                toastEnterUniformWeight: 'Ingrese primero un peso válido por caja.',
+                boxEmptyHelper: 'Ingrese el <strong>Número de Cajas</strong> arriba para generar los campos de peso de cada caja.',
+                individualWeightsTitle: 'Pesos Individuales por Caja',
+                boxSingular: 'Caja',
+                boxPlural: 'Cajas',
+                requiredParen: 'Requerido',
+                boxWeightLabel: 'Peso Caja {n}',
+                addProductBtn: 'Agregar Otro Producto',
+                grandTotalsTitle: 'Totales Generales de la Orden',
+                grandTotalsTo: 'Para: Carnesdye@gmail.com',
+                totalBoxesLabel: 'Total de Cajas',
+                grandWeightLabel: 'Peso Total',
+                saveOrderBtn: 'Guardar Orden en Historial',
+                savingSyncingBtn: 'Guardando y Sincronizando...',
+                submitHelper: 'Valida todos los pesos y guarda en el <strong class="text-slate-700">Historial</strong> para enviar todo junto al final del día.',
+                receiptSavedTitle: '¡Orden Guardada en el Historial!',
+                receiptSavedSub: 'Guardada sin abrir el correo aún. Vaya a <strong>Historial</strong> al final del día para enviar todas las órdenes en un solo correo.',
+                receiptSyncedTitle: '¡Orden Guardada y Sincronizada!',
+                receiptSyncedSub: 'Guardada en el <strong>Historial</strong> y registrada en la hoja de oficina. Envíe todas las órdenes juntas al final del día.',
+                receiptCardTitle: 'Recibo de Orden Guardada',
+                copyOrderBtn: 'Copiar Texto de Orden',
+                viewHistoryBtn: 'Ver Historial',
+                createAnotherBtn: '+ Crear Otra Orden',
+                historyPageTitle: 'Historial de Órdenes Guardadas',
+                cloudSyncedBadge: 'Sincronizado',
+                historySubLocal: 'Guardado en este dispositivo para envío agrupado al final del día',
+                historySubCloud: 'Sincronizado con todos los choferes en Google Sheets de Carnes D&E',
+                refreshBtn: 'Actualizar',
+                officeSyncBtn: 'Sincronizar',
+                clearLocalBtn: 'Borrar Local',
+                eodBadge: 'Envío de Fin de Día',
+                orderSingular: 'Orden',
+                orderPlural: 'Órdenes',
+                readyToSend: 'Listas para Enviar',
+                sendAllEmailBtn: 'Enviar Todas en un Solo Correo',
+                copyFullReportBtn: 'Copiar Reporte Completo',
+                cloudPanelTitle: 'Sincronización con Google Sheets y Correo',
+                closeBtn: 'Cerrar',
+                cloudPanelDesc: 'Pegue su URL de Google Apps Script abajo para registrar automáticamente cada orden en su hoja maestra y enviar correo a <strong>Carnesdye@gmail.com</strong>.',
+                saveUrlBtn: 'Guardar URL',
+                filterDriverLabel: 'Filtrar Chofer:',
+                allDriversOption: 'Todos los Choferes',
+                clearConfirmText: '¿Eliminar todas las órdenes guardadas localmente en este dispositivo?',
+                clearConfirmYes: 'Sí, Borrar Todo',
+                clearConfirmCancel: 'Cancelar',
+                noOrdersTitle: 'No Se Encontraron Órdenes',
+                noOrdersSub: 'Las órdenes guardadas aparecerán aquí para enviarlas todas juntas en un solo correo al final del día.',
+                driverPrefix: 'Chofer',
+                productSingular: 'Producto',
+                productPlural: 'Productos',
+                viewDetails: 'Ver Detalles',
+                hideDetails: 'Ocultar Detalles',
+                sendSingleEmail: 'Enviar Correo Individual',
+                copyReceipt: 'Copiar Recibo',
+                deleteBtn: 'Eliminar',
+                errSelectDriver: 'Seleccione o escriba el Nombre del Chofer.',
+                errEnterClient: 'Ingrese el Nombre del Cliente / Negocio.',
+                errProductName: '{label}: Ingrese el Nombre del Producto (ej., Brisket).',
+                errBrand: '{label}: Ingrese la Marca.',
+                errBoxCount: '{label}: Ingrese un Número de Cajas válido (mínimo 1).',
+                errMissingWeights: '{label} ({name}): Complete los pesos válidos para {boxes}.',
+                unnamed: 'Sin nombre',
+                toastMinProduct: 'Se requiere al menos un producto.',
+                toastMaxBoxes: 'Máximo {max} cajas por línea de producto.',
+                toastCannotSave: 'No se puede guardar: {count} {fieldWord} atención.',
+                toastFieldSingular: 'campo requiere',
+                toastFieldPlural: 'campos requieren',
+                toastSavedSynced: '¡Orden guardada en el Historial y sincronizada!',
+                toastSavedHistory: '¡Orden guardada en el Historial! Envíe todas al final del día.',
+                toastEmailBlocked: 'Use "Copiar Reporte Completo" si su navegador bloquea el enlace de correo.',
+                toastNoOrdersSend: 'No hay órdenes guardadas para enviar.',
+                toastNoOrdersCopy: 'No hay órdenes guardadas para copiar.',
+                toastOpeningEmailAll: 'Abriendo correo con las {count} órdenes...',
+                toastCopied: '¡Reporte copiado al portapapeles!',
+                toastCopyManual: 'No se pudo copiar automáticamente. Seleccione el texto manualmente.',
+                toastCopyFailed: 'Error al copiar. Copie desde el cuadro de vista previa.',
+                toastSyncConnected: '¡Sincronización conectada! Obteniendo órdenes...',
+                toastSyncCleared: 'URL de sincronización borrada.',
+                toastSyncedCount: '¡{count} órdenes sincronizadas!',
+                toastSyncError: 'No se pudo conectar con Google Sheet. Verifique los permisos.',
+                toastOrderRemoved: 'Orden eliminada de la lista del dispositivo.',
+                toastHistoryCleared: 'Historial local borrado.'
+            }
+        };
+
+        let currentLang = 'en';
+        const weightUnit = 'lbs';
         let products = [];
         let nextProductId = 1;
         let lastGeneratedOrder = null;
-        let inMemoryOrders = []; // Guaranteed in-memory fallback when storage APIs are restricted
+        let lastSavedViaCloud = false;
+        let inMemoryOrders = [];
+        let expandedOrderIds = new Set();
+
+        function t(key, vars = {}) {
+            const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+            let str = dict[key] !== undefined ? dict[key] : (TRANSLATIONS.en[key] || key);
+            Object.keys(vars).forEach(k => {
+                str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), vars[k]);
+            });
+            return str;
+        }
+
+        function loadSavedLanguage() {
+            try {
+                const saved = window.localStorage.getItem(LANG_KEY);
+                if (saved === 'es' || saved === 'en') {
+                    currentLang = saved;
+                }
+            } catch (e) {}
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang === 'es' ? 'es' : 'en';
+            try {
+                window.localStorage.setItem(LANG_KEY, currentLang);
+            } catch (e) {}
+            applyLanguage();
+        }
+
+        function applyLanguage() {
+            document.documentElement.lang = currentLang;
+
+            const enBtn = document.getElementById('lang-en');
+            const esBtn = document.getElementById('lang-es');
+            if (enBtn && esBtn) {
+                if (currentLang === 'en') {
+                    enBtn.className = 'px-2 py-1 text-xs font-extrabold rounded bg-crimson-700 text-white transition';
+                    esBtn.className = 'px-2 py-1 text-xs font-extrabold rounded text-slate-400 hover:text-white transition';
+                } else {
+                    esBtn.className = 'px-2 py-1 text-xs font-extrabold rounded bg-crimson-700 text-white transition';
+                    enBtn.className = 'px-2 py-1 text-xs font-extrabold rounded text-slate-400 hover:text-white transition';
+                }
+            }
+
+            const setText = (id, key) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = t(key);
+            };
+            const setHtml = (id, key) => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = t(key);
+            };
+
+            setText('unit-badge-text', 'unitBadge');
+            setText('tab-new-order-label', 'tabNewOrder');
+            setText('tab-history-label', 'tabHistory');
+            setText('validation-banner-title', 'validationTitle');
+            setText('section-1-title', 'section1Title');
+            setText('required-label', 'requiredLabel');
+            setText('driver-label-text', 'driverLabel');
+            setText('driver-helper-text', 'driverHelper');
+            setText('error-driver', 'errorDriver');
+            setText('client-label-text', 'clientLabel');
+            setText('error-client', 'errorClient');
+            setText('section-2-title', 'section2Title');
+            setText('add-product-btn-text', 'addProductBtn');
+            setText('grand-totals-title', 'grandTotalsTitle');
+            setText('grand-totals-to', 'grandTotalsTo');
+            setText('total-boxes-label', 'totalBoxesLabel');
+            setText('grand-weight-label', 'grandWeightLabel');
+            setText('submit-order-btn-text', 'saveOrderBtn');
+            setHtml('submit-helper-text', 'submitHelper');
+
+            const driverInput = document.getElementById('driver-input');
+            if (driverInput) driverInput.placeholder = t('driverPlaceholder');
+            const clientInput = document.getElementById('client-input');
+            if (clientInput) clientInput.placeholder = t('clientPlaceholder');
+
+            // Receipt View
+            setText('receipt-card-title', 'receiptCardTitle');
+            setText('copy-order-btn-text', 'copyOrderBtn');
+            setText('view-history-btn-text', 'viewHistoryBtn');
+            setText('create-another-btn', 'createAnotherBtn');
+            if (lastGeneratedOrder) {
+                setText('receipt-banner-title', lastSavedViaCloud ? 'receiptSyncedTitle' : 'receiptSavedTitle');
+                setHtml('receipt-banner-subtitle', lastSavedViaCloud ? 'receiptSyncedSub' : 'receiptSavedSub');
+            }
+
+            // History View
+            setText('history-page-title', 'historyPageTitle');
+            setText('cloud-sync-badge', 'cloudSyncedBadge');
+            setText('refresh-cloud-btn', 'refreshBtn');
+            setText('office-sync-btn', 'officeSyncBtn');
+            setText('clear-history-btn', 'clearLocalBtn');
+            setText('eod-badge-label', 'eodBadge');
+            setText('send-all-email-btn-text', 'sendAllEmailBtn');
+            setText('copy-full-report-btn-text', 'copyFullReportBtn');
+            setText('cloud-panel-title', 'cloudPanelTitle');
+            setText('cloud-close-btn', 'closeBtn');
+            setHtml('cloud-panel-desc', 'cloudPanelDesc');
+            setText('cloud-save-btn', 'saveUrlBtn');
+            setText('filter-driver-label', 'filterDriverLabel');
+            setText('clear-confirm-text', 'clearConfirmText');
+            setText('clear-confirm-yes', 'clearConfirmYes');
+            setText('clear-confirm-cancel', 'clearConfirmCancel');
+
+            updateCloudUiState();
+            syncHistoryDriverFilterOptions();
+            renderProducts();
+            renderHistoryList();
+        }
 
         // ==========================================
         // RESILIENT STORAGE LAYER (localStorage -> sessionStorage -> Memory)
         // ==========================================
+        function getGoogleSheetUrl() {
+            if (DEFAULT_GOOGLE_SHEET_URL && DEFAULT_GOOGLE_SHEET_URL.trim() !== '') {
+                return DEFAULT_GOOGLE_SHEET_URL.trim();
+            }
+            try {
+                return (window.localStorage.getItem(CLOUD_URL_KEY) || '').trim();
+            } catch (e) {
+                return '';
+            }
+        }
+
         function loadInitialOrders() {
-            // 1. Try localStorage
             try {
                 const rawLocal = window.localStorage.getItem(STORAGE_KEY);
                 if (rawLocal) {
@@ -336,11 +758,8 @@
                         return inMemoryOrders;
                     }
                 }
-            } catch (e) {
-                console.warn('localStorage read restricted, checking sessionStorage:', e);
-            }
+            } catch (e) {}
 
-            // 2. Try sessionStorage backup
             try {
                 const rawSession = window.sessionStorage.getItem(STORAGE_KEY);
                 if (rawSession) {
@@ -350,9 +769,7 @@
                         return inMemoryOrders;
                     }
                 }
-            } catch (e) {
-                console.warn('sessionStorage read restricted, using in-memory store:', e);
-            }
+            } catch (e) {}
 
             return inMemoryOrders;
         }
@@ -360,103 +777,112 @@
         function persistOrders(ordersArray) {
             inMemoryOrders = ordersArray;
             const serialized = JSON.stringify(ordersArray);
-
-            try {
-                window.localStorage.setItem(STORAGE_KEY, serialized);
-            } catch (e) {
-                console.warn('localStorage write failed (sandboxed iframe/private mode):', e);
-            }
-
-            try {
-                window.sessionStorage.setItem(STORAGE_KEY, serialized);
-            } catch (e) {
-                console.warn('sessionStorage write failed:', e);
-            }
+            try { window.localStorage.setItem(STORAGE_KEY, serialized); } catch (e) {}
+            try { window.sessionStorage.setItem(STORAGE_KEY, serialized); } catch (e) {}
         }
 
         // ==========================================
         // INITIALIZATION
         // ==========================================
         document.addEventListener('DOMContentLoaded', () => {
-            // Load any persisted orders into memory first
+            loadSavedLanguage();
             loadInitialOrders();
-
-            // Initialize with one empty product card
             addProductItem();
+            applyLanguage();
             updateHistoryBadge();
-            renderHistoryList();
+
+            if (getGoogleSheetUrl()) {
+                syncFromGoogleSheet(false);
+            }
         });
 
-        // ==========================================
-        // UNIT SWITCHING (LBS / KG)
-        // ==========================================
-        function setWeightUnit(unit) {
-            weightUnit = unit;
-            const lbsBtn = document.getElementById('unit-lbs');
-            const kgBtn = document.getElementById('unit-kg');
-
-            if (unit === 'lbs') {
-                lbsBtn.className = 'px-2.5 py-1 text-xs font-bold rounded-md bg-crimson-700 text-white transition';
-                kgBtn.className = 'px-2.5 py-1 text-xs font-bold rounded-md text-slate-400 hover:text-white transition';
-            } else {
-                kgBtn.className = 'px-2.5 py-1 text-xs font-bold rounded-md bg-crimson-700 text-white transition';
-                lbsBtn.className = 'px-2.5 py-1 text-xs font-bold rounded-md text-slate-400 hover:text-white transition';
+        function clearDriverValidationError() {
+            const driverInput = document.getElementById('driver-input');
+            const driverErrText = document.getElementById('error-driver');
+            if (driverInput && driverInput.value.trim() !== '') {
+                driverInput.classList.remove('border-red-500', 'bg-red-50');
+                if (driverErrText) driverErrText.classList.add('hidden');
             }
+        }
 
-            document.querySelectorAll('.unit-label').forEach(el => {
-                el.textContent = unit;
+        function syncHistoryDriverFilterOptions() {
+            const filterEl = document.getElementById('history-driver-filter');
+            if (!filterEl) return;
+            const currentVal = filterEl.value || 'ALL';
+            const presetDrivers = ['Juan', 'Roberto', 'Josue', 'Carlos', 'Alex', 'Alberto', 'Anthony', 'Homero', 'Jose Luis'];
+            const seenLower = new Set(presetDrivers.map(d => d.toLowerCase()));
+            const allDrivers = [...presetDrivers];
+
+            getStoredOrders().forEach(o => {
+                const name = (o.driver || '').trim();
+                if (name && !seenLower.has(name.toLowerCase())) {
+                    seenLower.add(name.toLowerCase());
+                    allDrivers.push(name);
+                }
             });
-            recalculateTotals();
+
+            filterEl.innerHTML = `<option value="ALL">${escapeHtml(t('allDriversOption'))}</option>` +
+                allDrivers.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+
+            if (allDrivers.some(d => d.toLowerCase() === currentVal.toLowerCase())) {
+                const match = allDrivers.find(d => d.toLowerCase() === currentVal.toLowerCase());
+                filterEl.value = match;
+            } else {
+                filterEl.value = 'ALL';
+            }
         }
 
         // ==========================================
-        // DYNAMIC PRODUCT & BOX WEIGHT MANAGEMENT
+        // PRODUCT & DYNAMIC BOX WEIGHT MANAGEMENT
         // ==========================================
         function addProductItem() {
-            const id = nextProductId++;
-            products.push({
-                id: id,
+            const newItem = {
+                id: nextProductId++,
                 name: '',
                 brand: '',
                 boxCount: '',
+                sameWeight: false,
+                uniformWeight: '',
                 boxWeights: []
-            });
+            };
+            products.push(newItem);
             renderProducts();
-            updateProductCountLabel();
+            recalculateTotals();
         }
 
         function removeProductItem(id) {
             if (products.length <= 1) {
-                showToast('At least one product item is required.', 'error');
+                showToast(t('toastMinProduct'), 'error');
                 return;
             }
             products = products.filter(p => p.id !== id);
             renderProducts();
-            updateProductCountLabel();
             recalculateTotals();
         }
 
-        function updateProductCountLabel() {
-            const label = document.getElementById('product-count-label');
-            if (label) {
-                label.textContent = `${products.length} ${products.length === 1 ? 'Item' : 'Items'}`;
+        function updateProductField(id, field, value) {
+            const item = products.find(p => p.id === id);
+            if (!item) return;
+            item[field] = value;
+
+            const card = document.getElementById(`product-card-${id}`);
+            if (card) {
+                const input = card.querySelector(`[data-field="${field}"]`);
+                if (input && value.trim() !== '') {
+                    input.classList.remove('border-red-500', 'bg-red-50');
+                    input.classList.add('border-slate-300');
+                }
             }
         }
 
-        function handleProductFieldChange(id, field, value) {
-            const product = products.find(p => p.id === id);
-            if (!product) return;
-            product[field] = value;
-        }
-
         function handleBoxCountChange(id, rawValue) {
-            const product = products.find(p => p.id === id);
-            if (!product) return;
+            const item = products.find(p => p.id === id);
+            if (!item) return;
 
             if (rawValue === '') {
-                product.boxCount = '';
-                product.boxWeights = [];
-                renderBoxWeightsGrid(id);
+                item.boxCount = '';
+                item.boxWeights = [];
+                renderBoxFieldsOnly(id);
                 recalculateTotals();
                 return;
             }
@@ -466,381 +892,462 @@
                 count = 0;
             } else if (count > MAX_BOXES_PER_ITEM) {
                 count = MAX_BOXES_PER_ITEM;
-                showToast(`Maximum ${MAX_BOXES_PER_ITEM} boxes per product line.`, 'info');
-                const inputEl = document.getElementById(`box-count-${id}`);
-                if (inputEl) inputEl.value = count;
+                showToast(t('toastMaxBoxes', { max: MAX_BOXES_PER_ITEM }), 'error');
             }
 
-            product.boxCount = count;
+            item.boxCount = count === 0 ? '' : count;
 
-            // Resize boxWeights array while preserving existing entered weights
-            const currentWeights = Array.isArray(product.boxWeights) ? product.boxWeights : [];
-            const nextWeights = [];
+            const updatedWeights = [];
+            const hasUniform = item.sameWeight && item.uniformWeight !== '' && !isNaN(parseFloat(item.uniformWeight)) && parseFloat(item.uniformWeight) > 0;
             for (let i = 0; i < count; i++) {
-                nextWeights.push(currentWeights[i] !== undefined ? currentWeights[i] : '');
+                if (hasUniform) {
+                    updatedWeights.push(item.uniformWeight);
+                } else {
+                    updatedWeights.push(item.boxWeights[i] !== undefined ? item.boxWeights[i] : '');
+                }
             }
-            product.boxWeights = nextWeights;
+            item.boxWeights = updatedWeights;
 
-            renderBoxWeightsGrid(id);
+            renderBoxFieldsOnly(id);
             recalculateTotals();
         }
 
-        function handleBoxWeightChange(productId, boxIndex, rawValue) {
-            const product = products.find(p => p.id === productId);
-            if (!product) return;
-            product.boxWeights[boxIndex] = rawValue;
+        function toggleSameWeight(id, isChecked) {
+            const item = products.find(p => p.id === id);
+            if (!item) return;
+            item.sameWeight = Boolean(isChecked);
 
-            // Clear red error styling on input if valid number entered
-            const inputEl = document.getElementById(`box-weight-${productId}-${boxIndex}`);
+            const uniformRow = document.getElementById(`uniform-weight-row-${id}`);
+            if (uniformRow) {
+                uniformRow.classList.toggle('hidden', !item.sameWeight);
+            }
+
+            if (item.sameWeight) {
+                // Pre-fill uniformWeight from Box 1 if already entered
+                if (!item.uniformWeight && item.boxWeights[0] !== undefined && item.boxWeights[0] !== '') {
+                    item.uniformWeight = item.boxWeights[0];
+                    const uInput = document.getElementById(`uniform-weight-input-${id}`);
+                    if (uInput) uInput.value = item.uniformWeight;
+                }
+                if (item.uniformWeight !== '') {
+                    applyUniformWeight(id, item.uniformWeight, false);
+                }
+                const uInput = document.getElementById(`uniform-weight-input-${id}`);
+                if (uInput) uInput.focus();
+            }
+        }
+
+        function applyUniformWeight(id, rawValue, notify = false) {
+            const item = products.find(p => p.id === id);
+            if (!item) return;
+            item.uniformWeight = rawValue;
+
+            const count = parseInt(item.boxCount, 10) || 0;
+            if (count <= 0) return;
+
             const parsed = parseFloat(rawValue);
-            if (inputEl && !isNaN(parsed) && parsed > 0) {
-                inputEl.classList.remove('border-red-500', 'bg-red-50');
-                inputEl.classList.add('border-slate-300', 'bg-white');
+            if (rawValue !== '' && !isNaN(parsed) && parsed > 0) {
+                for (let i = 0; i < count; i++) {
+                    item.boxWeights[i] = rawValue;
+                }
+                renderBoxFieldsOnly(id);
+                recalculateTotals();
+                if (notify) {
+                    showToast(t('toastUniformFilled', { count, weight: parsed }), 'success');
+                }
+            } else if (notify) {
+                showToast(t('toastEnterUniformWeight'), 'error');
+            }
+        }
+
+        function updateBoxWeight(productId, boxIndex, rawValue) {
+            const item = products.find(p => p.id === productId);
+            if (!item) return;
+
+            item.boxWeights[boxIndex] = rawValue;
+
+            const boxInput = document.getElementById(`box-weight-${productId}-${boxIndex}`);
+            if (boxInput) {
+                const num = parseFloat(rawValue);
+                if (!isNaN(num) && num > 0) {
+                    boxInput.classList.remove('border-red-500', 'bg-red-50');
+                    boxInput.classList.add('border-slate-300', 'bg-white');
+                }
             }
 
             recalculateTotals();
+        }
+
+        function renderBoxFieldsOnly(productId) {
+            const item = products.find(p => p.id === productId);
+            const container = document.getElementById(`box-weights-container-${productId}`);
+            if (!item || !container) return;
+
+            const count = parseInt(item.boxCount, 10) || 0;
+            if (count <= 0) {
+                container.innerHTML = `
+                    <div class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-3 text-center text-xs text-slate-500 font-medium">
+                        ${t('boxEmptyHelper')}
+                    </div>
+                `;
+                return;
+            }
+
+            const boxWord = count === 1 ? t('boxSingular') : t('boxPlural');
+            let boxesHtml = `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                            ${escapeHtml(t('individualWeightsTitle'))} (${count} ${escapeHtml(boxWord)} ${escapeHtml(t('requiredParen'))})
+                        </span>
+                        <span class="text-xs font-mono font-bold text-crimson-700" id="item-subtotal-${productId}">0.00 lbs</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            `;
+
+            for (let i = 0; i < count; i++) {
+                const val = item.boxWeights[i] !== undefined ? item.boxWeights[i] : '';
+                boxesHtml += `
+                    <div>
+                        <label for="box-weight-${productId}-${i}" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">
+                            ${escapeHtml(t('boxWeightLabel', { n: i + 1 }))} <span class="text-crimson-600">*</span>
+                        </label>
+                        <div class="relative">
+                            <input type="number" step="0.01" min="0.01" inputmode="decimal"
+                                id="box-weight-${productId}-${i}"
+                                value="${escapeHtml(String(val))}"
+                                placeholder="0.00"
+                                oninput="updateBoxWeight(${productId}, ${i}, this.value)"
+                                class="w-full h-11 pl-3 pr-9 bg-white border-2 border-slate-300 rounded-lg font-mono text-sm font-bold text-slate-900 focus:outline-none focus:border-crimson-700 transition">
+                            <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5 text-[11px] font-bold text-slate-400 uppercase">lbs</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            boxesHtml += `
+                    </div>
+                </div>
+            `;
+            container.innerHTML = boxesHtml;
         }
 
         function renderProducts() {
             const container = document.getElementById('products-container');
-            container.innerHTML = products.map((product, index) => {
-                const showRemove = products.length > 1;
+            const countLabel = document.getElementById('product-count-label');
+            if (!container || !countLabel) return;
+
+            countLabel.textContent = `${products.length} ${products.length === 1 ? t('itemSingular') : t('itemPlural')}`;
+
+            container.innerHTML = products.map((item, idx) => {
+                const removeBtnHtml = products.length > 1
+                    ? `<button type="button" onclick="removeProductItem(${item.id})" class="text-xs font-bold text-red-300 hover:text-white bg-red-950/60 hover:bg-red-700 px-2.5 py-1 rounded-lg transition">${escapeHtml(t('removeBtn'))}</button>`
+                    : '';
+
                 return `
-                    <div id="product-card-${product.id}" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                        <div class="bg-slate-100 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
-                                Product #${index + 1}
-                            </span>
-                            <div class="flex items-center gap-3">
-                                <span class="text-xs font-mono font-bold text-slate-600">
-                                    Subtotal: <span id="subtotal-weight-${product.id}" class="text-crimson-700">0.00</span> <span class="unit-label">${weightUnit}</span>
-                                </span>
-                                ${showRemove ? `
-                                    <button type="button" onclick="removeProductItem(${product.id})" class="text-xs font-bold text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded-lg border border-red-200 transition">
-                                        Remove
-                                    </button>
-                                ` : ''}
-                            </div>
+                    <div id="product-card-${item.id}" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-slate-800 px-4 py-2.5 border-b border-slate-700 flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-white uppercase tracking-wider">${escapeHtml(t('productHeader'))} #${idx + 1}</span>
+                            ${removeBtnHtml}
                         </div>
 
                         <div class="p-4 space-y-4">
-                            <!-- Product Name & Brand Row -->
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                                 <div>
-                                    <label for="prod-name-${product.id}" class="block text-xs font-extrabold uppercase tracking-wide text-slate-700 mb-1.5">
-                                        Product Name <span class="text-crimson-600">*</span>
+                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                                        ${escapeHtml(t('productNameLabel'))} <span class="text-crimson-600">*</span>
                                     </label>
-                                    <input type="text" id="prod-name-${product.id}" list="meat-products-list"
-                                        value="${escapeHtml(product.name)}"
-                                        oninput="handleProductFieldChange(${product.id}, 'name', this.value)"
-                                        placeholder="e.g., Brisket, Shoulder, Pork Butt"
-                                        class="w-full h-12 px-3.5 bg-slate-50 border-2 border-slate-300 rounded-xl text-base font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-crimson-700 focus:bg-white transition">
+                                    <input type="text" list="meat-products-list"
+                                        data-field="name"
+                                        value="${escapeHtml(item.name)}"
+                                        placeholder="${escapeHtml(t('productNamePlaceholder'))}"
+                                        oninput="updateProductField(${item.id}, 'name', this.value)"
+                                        class="w-full h-11 px-3.5 bg-slate-50 border-2 border-slate-300 rounded-xl text-sm font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-crimson-700 focus:bg-white transition">
                                 </div>
 
                                 <div>
-                                    <label for="prod-brand-${product.id}" class="block text-xs font-extrabold uppercase tracking-wide text-slate-700 mb-1.5">
-                                        Brand <span class="text-crimson-600">*</span>
+                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                                        ${escapeHtml(t('brandLabel'))} <span class="text-crimson-600">*</span>
                                     </label>
-                                    <input type="text" id="prod-brand-${product.id}" list="meat-brands-list"
-                                        value="${escapeHtml(product.brand)}"
-                                        oninput="handleProductFieldChange(${product.id}, 'brand', this.value)"
-                                        placeholder="e.g., IBP, Excel, Swift"
-                                        class="w-full h-12 px-3.5 bg-slate-50 border-2 border-slate-300 rounded-xl text-base font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-crimson-700 focus:bg-white transition">
+                                    <input type="text" list="meat-brands-list"
+                                        data-field="brand"
+                                        value="${escapeHtml(item.brand)}"
+                                        placeholder="${escapeHtml(t('brandPlaceholder'))}"
+                                        oninput="updateProductField(${item.id}, 'brand', this.value)"
+                                        class="w-full h-11 px-3.5 bg-slate-50 border-2 border-slate-300 rounded-xl text-sm font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-crimson-700 focus:bg-white transition">
                                 </div>
                             </div>
 
-                            <!-- Number of Boxes -->
                             <div>
-                                <label for="box-count-${product.id}" class="block text-xs font-extrabold uppercase tracking-wide text-slate-700 mb-1.5">
-                                    Number of Boxes <span class="text-crimson-600">*</span>
-                                </label>
-                                <input type="number" id="box-count-${product.id}" min="1" max="${MAX_BOXES_PER_ITEM}" step="1" inputmode="numeric"
-                                    value="${product.boxCount}"
-                                    oninput="handleBoxCountChange(${product.id}, this.value)"
-                                    placeholder="Enter box count (e.g., 4)"
-                                    class="w-full h-12 px-3.5 bg-slate-50 border-2 border-slate-300 rounded-xl text-base font-mono font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-crimson-700 focus:bg-white transition">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label class="block text-xs font-bold text-slate-700 uppercase">
+                                        ${escapeHtml(t('boxCountLabel'))} <span class="text-crimson-600">*</span>
+                                    </label>
+                                    <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-slate-100 hover:bg-slate-200/80 px-2.5 py-1 rounded-lg border border-slate-300 transition">
+                                        <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wide">${escapeHtml(t('sameWeightToggle'))}</span>
+                                        <span class="relative inline-flex items-center">
+                                            <input type="checkbox" ${item.sameWeight ? 'checked' : ''}
+                                                onchange="toggleSameWeight(${item.id}, this.checked)"
+                                                class="sr-only peer">
+                                            <div class="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:bg-crimson-700 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+                                        </span>
+                                    </label>
+                                </div>
+                                <input type="number" min="1" max="${MAX_BOXES_PER_ITEM}" step="1" inputmode="numeric"
+                                    data-field="boxCount"
+                                    value="${escapeHtml(String(item.boxCount))}"
+                                    placeholder="${escapeHtml(t('boxCountPlaceholder'))}"
+                                    oninput="handleBoxCountChange(${item.id}, this.value)"
+                                    class="w-full h-12 px-4 bg-slate-50 border-2 border-slate-300 rounded-xl font-mono text-base font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-crimson-700 focus:bg-white transition">
+
+                                <div id="uniform-weight-row-${item.id}" class="${item.sameWeight ? '' : 'hidden'} mt-2.5 flex items-center gap-2 bg-crimson-50/70 border border-crimson-200 p-2.5 rounded-xl">
+                                    <div class="relative flex-1">
+                                        <input type="number" step="0.01" min="0.01" inputmode="decimal"
+                                            id="uniform-weight-input-${item.id}"
+                                            value="${escapeHtml(String(item.uniformWeight || ''))}"
+                                            placeholder="${escapeHtml(t('uniformWeightPlaceholder'))}"
+                                            oninput="applyUniformWeight(${item.id}, this.value, false)"
+                                            class="w-full h-11 pl-3.5 pr-10 bg-white border-2 border-crimson-300 rounded-lg font-mono text-sm font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-crimson-700 transition">
+                                        <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-[11px] font-bold text-slate-400 uppercase">lbs</span>
+                                    </div>
+                                    <button type="button" onclick="applyUniformWeight(${item.id}, document.getElementById('uniform-weight-input-${item.id}').value, true)"
+                                        class="h-11 px-4 bg-crimson-700 hover:bg-crimson-800 active:bg-crimson-900 text-white text-xs font-extrabold uppercase tracking-wider rounded-lg shadow-sm transition whitespace-nowrap">
+                                        ${escapeHtml(t('fillAllBtn'))}
+                                    </button>
+                                </div>
                             </div>
 
-                            <!-- Dynamic Box Weights Grid -->
-                            <div id="box-weights-wrapper-${product.id}" class="${product.boxWeights.length > 0 ? '' : 'hidden'} pt-2 border-t border-slate-200">
-                                <div class="flex items-center justify-between mb-2.5">
-                                    <span class="text-xs font-extrabold uppercase tracking-wide text-slate-800">
-                                        Individual Box Weights (<span class="unit-label">${weightUnit}</span>) <span class="text-crimson-600">*</span>
-                                    </span>
-                                    <span class="text-xs font-semibold text-slate-500">All fields required</span>
-                                </div>
-                                <div id="box-weights-grid-${product.id}" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                                    <!-- Box weight inputs injected here -->
-                                </div>
-                            </div>
+                            <div id="box-weights-container-${item.id}"></div>
                         </div>
                     </div>
                 `;
             }).join('');
 
-            // Populate box weights grids for all rendered products
-            products.forEach(p => renderBoxWeightsGrid(p.id));
+            products.forEach(item => renderBoxFieldsOnly(item.id));
             recalculateTotals();
-        }
-
-        function renderBoxWeightsGrid(productId) {
-            const product = products.find(p => p.id === productId);
-            if (!product) return;
-
-            const wrapper = document.getElementById(`box-weights-wrapper-${productId}`);
-            const grid = document.getElementById(`box-weights-grid-${productId}`);
-            if (!wrapper || !grid) return;
-
-            if (!product.boxWeights || product.boxWeights.length === 0) {
-                wrapper.classList.add('hidden');
-                grid.innerHTML = '';
-                return;
-            }
-
-            wrapper.classList.remove('hidden');
-            grid.innerHTML = product.boxWeights.map((weightVal, idx) => `
-                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                    <label for="box-weight-${productId}-${idx}" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">
-                        Box ${idx + 1} Weight
-                    </label>
-                    <div class="relative">
-                        <input type="number" id="box-weight-${productId}-${idx}"
-                            step="0.01" min="0.01" inputmode="decimal"
-                            value="${escapeHtml(weightVal)}"
-                            oninput="handleBoxWeightChange(${productId}, ${idx}, this.value)"
-                            placeholder="0.00"
-                            class="w-full h-11 pl-3 pr-9 bg-white border-2 border-slate-300 rounded-lg text-sm font-mono font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-crimson-700 transition">
-                        <span class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-xs font-bold text-slate-400 unit-label">${weightUnit}</span>
-                    </div>
-                </div>
-            `).join('');
         }
 
         function recalculateTotals() {
             let grandBoxes = 0;
             let grandWeight = 0;
 
-            products.forEach(product => {
-                let itemSubtotal = 0;
-                const count = parseInt(product.boxCount, 10);
-                if (!isNaN(count) && count > 0) {
-                    grandBoxes += count;
-                }
+            products.forEach(item => {
+                const count = parseInt(item.boxCount, 10) || 0;
+                grandBoxes += count;
 
-                if (Array.isArray(product.boxWeights)) {
-                    product.boxWeights.forEach(w => {
-                        const num = parseFloat(w);
-                        if (!isNaN(num) && num > 0) {
-                            itemSubtotal += num;
-                        }
-                    });
-                }
+                let itemWeight = 0;
+                item.boxWeights.forEach(w => {
+                    const parsed = parseFloat(w);
+                    if (!isNaN(parsed) && parsed > 0) {
+                        itemWeight += parsed;
+                    }
+                });
+                grandWeight += itemWeight;
 
-                grandWeight += itemSubtotal;
-                const subEl = document.getElementById(`subtotal-weight-${product.id}`);
-                if (subEl) {
-                    subEl.textContent = itemSubtotal.toFixed(2);
+                const subtotalEl = document.getElementById(`item-subtotal-${item.id}`);
+                if (subtotalEl) {
+                    subtotalEl.textContent = `${itemWeight.toFixed(2)} lbs`;
                 }
             });
 
-            const totalBoxesEl = document.getElementById('grand-total-boxes');
-            const totalWeightEl = document.getElementById('grand-total-weight');
-            if (totalBoxesEl) totalBoxesEl.textContent = grandBoxes;
-            if (totalWeightEl) totalWeightEl.textContent = grandWeight.toFixed(2);
+            const boxesEl = document.getElementById('grand-total-boxes');
+            const weightEl = document.getElementById('grand-total-weight');
+            if (boxesEl) boxesEl.textContent = grandBoxes;
+            if (weightEl) weightEl.textContent = grandWeight.toFixed(2);
         }
 
         // ==========================================
-        // STRICT VALIDATION & SAVE/SEND FLOW
+        // VALIDATION, SAVE & CLOUD DISPATCH
         // ==========================================
-        function handleSaveAndSend() {
+        async function handleSaveAndSend() {
             const errors = [];
-            const driverSelect = document.getElementById('driver-select');
-            const clientInput = document.getElementById('client-input');
-            const driverErrEl = document.getElementById('error-driver');
-            const clientErrEl = document.getElementById('error-client');
+            let firstInvalidElement = null;
 
-            const driver = driverSelect.value.trim();
-            const client = clientInput.value.trim();
+            const banner = document.getElementById('validation-banner');
+            const errorList = document.getElementById('validation-list');
+            banner.classList.add('hidden');
+            errorList.innerHTML = '';
 
-            // Reset field error highlights
-            driverSelect.classList.remove('border-red-500', 'bg-red-50');
-            clientInput.classList.remove('border-red-500', 'bg-red-50');
-            driverErrEl.classList.add('hidden');
-            clientErrEl.classList.add('hidden');
-
+            // 1. Validate Driver
+            const driverInput = document.getElementById('driver-input');
+            const driver = driverInput.value.trim();
+            const driverErrText = document.getElementById('error-driver');
             if (!driver) {
-                errors.push('Select a Driver Name.');
-                driverSelect.classList.add('border-red-500', 'bg-red-50');
-                driverErrEl.classList.remove('hidden');
+                errors.push(t('errSelectDriver'));
+                driverInput.classList.add('border-red-500', 'bg-red-50');
+                driverErrText.classList.remove('hidden');
+                if (!firstInvalidElement) firstInvalidElement = driverInput;
+            } else {
+                driverInput.classList.remove('border-red-500', 'bg-red-50');
+                driverErrText.classList.add('hidden');
             }
 
+            // 2. Validate Client
+            const clientInput = document.getElementById('client-input');
+            const client = clientInput.value.trim();
+            const clientErrText = document.getElementById('error-client');
             if (!client) {
-                errors.push('Enter the Client / Business Name.');
+                errors.push(t('errEnterClient'));
                 clientInput.classList.add('border-red-500', 'bg-red-50');
-                clientErrEl.classList.remove('hidden');
+                clientErrText.classList.remove('hidden');
+                if (!firstInvalidElement) firstInvalidElement = clientInput;
+            } else {
+                clientInput.classList.remove('border-red-500', 'bg-red-50');
+                clientErrText.classList.add('hidden');
             }
 
+            // 3. Validate Each Product & Every Individual Box Weight
             const validatedProducts = [];
-            let grandBoxes = 0;
-            let grandWeight = 0;
+            products.forEach((item, idx) => {
+                const label = `${t('productHeader')} #${idx + 1}`;
+                const card = document.getElementById(`product-card-${item.id}`);
+                const nameInput = card.querySelector('[data-field="name"]');
+                const brandInput = card.querySelector('[data-field="brand"]');
+                const boxCountInput = card.querySelector('[data-field="boxCount"]');
 
-            products.forEach((product, idx) => {
-                const itemLabel = `Product #${idx + 1}`;
-                const nameEl = document.getElementById(`prod-name-${product.id}`);
-                const brandEl = document.getElementById(`prod-brand-${product.id}`);
-                const boxCountEl = document.getElementById(`box-count-${product.id}`);
-
-                if (nameEl) nameEl.classList.remove('border-red-500', 'bg-red-50');
-                if (brandEl) brandEl.classList.remove('border-red-500', 'bg-red-50');
-                if (boxCountEl) boxCountEl.classList.remove('border-red-500', 'bg-red-50');
-
-                const name = (product.name || '').trim();
-                const brand = (product.brand || '').trim();
-                const boxCount = parseInt(product.boxCount, 10);
+                const name = item.name.trim();
+                const brand = item.brand.trim();
+                const boxCount = parseInt(item.boxCount, 10);
 
                 if (!name) {
-                    errors.push(`${itemLabel}: Enter the product name (e.g., Brisket).`);
-                    if (nameEl) nameEl.classList.add('border-red-500', 'bg-red-50');
+                    errors.push(t('errProductName', { label }));
+                    nameInput.classList.add('border-red-500', 'bg-red-50');
+                    if (!firstInvalidElement) firstInvalidElement = nameInput;
                 }
 
                 if (!brand) {
-                    errors.push(`${itemLabel}: Enter the brand.`);
-                    if (brandEl) brandEl.classList.add('border-red-500', 'bg-red-50');
+                    errors.push(t('errBrand', { label }));
+                    brandInput.classList.add('border-red-500', 'bg-red-50');
+                    if (!firstInvalidElement) firstInvalidElement = brandInput;
                 }
 
                 if (isNaN(boxCount) || boxCount < 1) {
-                    errors.push(`${itemLabel}: Enter at least 1 box.`);
-                    if (boxCountEl) boxCountEl.classList.add('border-red-500', 'bg-red-50');
+                    errors.push(t('errBoxCount', { label }));
+                    boxCountInput.classList.add('border-red-500', 'bg-red-50');
+                    if (!firstInvalidElement) firstInvalidElement = boxCountInput;
                 } else {
                     const numericWeights = [];
-                    let missingOrInvalidBoxes = [];
+                    const missingBoxes = [];
 
                     for (let b = 0; b < boxCount; b++) {
-                        const weightInputEl = document.getElementById(`box-weight-${product.id}-${b}`);
-                        if (weightInputEl) {
-                            weightInputEl.classList.remove('border-red-500', 'bg-red-50');
-                        }
+                        const rawW = item.boxWeights[b];
+                        const parsedW = parseFloat(rawW);
+                        const boxEl = document.getElementById(`box-weight-${item.id}-${b}`);
 
-                        const rawVal = product.boxWeights[b];
-                        const parsedWeight = parseFloat(rawVal);
-
-                        if (rawVal === '' || rawVal === undefined || isNaN(parsedWeight) || parsedWeight <= 0) {
-                            missingOrInvalidBoxes.push(b + 1);
-                            if (weightInputEl) {
-                                weightInputEl.classList.add('border-red-500', 'bg-red-50');
+                        if (rawW === '' || rawW === undefined || isNaN(parsedW) || parsedW <= 0) {
+                            missingBoxes.push(`${t('boxSingular')} ${b + 1}`);
+                            if (boxEl) {
+                                boxEl.classList.remove('border-slate-300', 'bg-white');
+                                boxEl.classList.add('border-red-500', 'bg-red-50');
+                                if (!firstInvalidElement) firstInvalidElement = boxEl;
                             }
                         } else {
-                            numericWeights.push(parsedWeight);
+                            numericWeights.push(parsedW);
                         }
                     }
 
-                    if (missingOrInvalidBoxes.length > 0) {
-                        errors.push(`${itemLabel} (${name || 'Unnamed'}): Populate valid weights for Box ${missingOrInvalidBoxes.join(', ')}.`);
+                    if (missingBoxes.length > 0) {
+                        errors.push(t('errMissingWeights', {
+                            label,
+                            name: name || t('unnamed'),
+                            boxes: missingBoxes.join(', ')
+                        }));
                     } else if (name && brand) {
-                        const subtotalWeight = numericWeights.reduce((acc, val) => acc + val, 0);
-                        grandBoxes += boxCount;
-                        grandWeight += subtotalWeight;
+                        const subtotal = numericWeights.reduce((acc, val) => acc + val, 0);
                         validatedProducts.push({
                             name,
                             brand,
                             boxCount,
                             boxWeights: numericWeights,
-                            subtotalWeight
+                            subtotalWeight: subtotal
                         });
                     }
                 }
             });
 
-            const banner = document.getElementById('validation-banner');
-            const list = document.getElementById('validation-list');
-
             if (errors.length > 0) {
-                list.innerHTML = errors.map(err => `<li>${escapeHtml(err)}</li>`).join('');
+                errorList.innerHTML = errors.map(err => `<li>${escapeHtml(err)}</li>`).join('');
                 banner.classList.remove('hidden');
-                banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                showToast('Please complete all required fields & box weights.', 'error');
+                const fieldWord = errors.length === 1 ? t('toastFieldSingular') : t('toastFieldPlural');
+                showToast(t('toastCannotSave', { count: errors.length, fieldWord }), 'error');
+                if (firstInvalidElement) {
+                    firstInvalidElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    firstInvalidElement.focus({ preventScroll: true });
+                }
                 return;
             }
 
-            banner.classList.add('hidden');
-
+            // Build Complete Order Record
             const now = new Date();
             const timestamp = now.toLocaleString('en-US', {
-                month: 'short',
-                day: '2-digit',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
+                month: 'short', day: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit', hour12: true
             });
+
+            const grandBoxes = validatedProducts.reduce((sum, p) => sum + p.boxCount, 0);
+            const grandWeight = validatedProducts.reduce((sum, p) => sum + p.subtotalWeight, 0);
 
             const orderRecord = {
                 id: 'ORD-' + Date.now(),
+                timestamp,
                 driver,
                 client,
-                timestamp,
                 unit: weightUnit,
                 products: validatedProducts,
                 grandBoxes,
-                grandWeight,
-                formattedText: '',
-                mailtoHref: ''
+                grandWeight
             };
 
-            // 1. Format Plain-Text Email Body
             const emailText = buildFormattedOrderText(orderRecord);
             orderRecord.formattedText = emailText;
 
-            // 2. Construct Mailto Link
             const subject = `New Order - ${client} - Driver: ${driver}`;
             const mailtoHref = `mailto:${TARGET_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailText)}`;
             orderRecord.mailtoHref = mailtoHref;
 
-            // 3. GUARANTEED SAVE FIRST: Persist to memory + storage & update Order History UI
+            // Save locally first so history is guaranteed
             saveOrderToStorage(orderRecord);
             lastGeneratedOrder = orderRecord;
+            syncHistoryDriverFilterOptions();
             renderHistoryList();
             updateHistoryBadge();
 
-            // 4. Show Confirmation / Receipt Screen immediately
-            showReceiptView(orderRecord);
-            showToast('Order saved to History! Opening email app...', 'success');
+            // Check if Office Google Sheet Sync is connected
+            const sheetUrl = getGoogleSheetUrl();
+            if (sheetUrl) {
+                const submitBtn = document.getElementById('submit-order-btn');
+                const origHtml = submitBtn.innerHTML;
+                submitBtn.disabled = true;
+                submitBtn.textContent = t('savingSyncingBtn');
 
-            // 5. Non-blocking email dispatch after UI & storage are committed
-            setTimeout(() => {
-                triggerMailtoSafely(mailtoHref);
-            }, 150);
-        }
-
-        function triggerMailtoSafely(mailtoHref, event) {
-            if (event) event.preventDefault();
-            try {
-                const link = document.createElement('a');
-                link.href = mailtoHref;
-                link.target = '_top';
-                link.rel = 'noopener noreferrer';
-                link.style.display = 'none';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            } catch (err) {
                 try {
-                    window.open(mailtoHref, '_blank');
-                } catch (fallbackErr) {
-                    showToast('Use "Open Email App" or "Copy Order Text" below.', 'info');
+                    await fetch(sheetUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(orderRecord)
+                    });
+
+                    showReceiptView(orderRecord, true);
+                    showToast(t('toastSavedSynced'), 'success');
+                } catch (err) {
+                    showReceiptView(orderRecord, false);
+                    showToast(t('toastSavedHistory'), 'success');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = origHtml;
                 }
+            } else {
+                showReceiptView(orderRecord, false);
+                showToast(t('toastSavedHistory'), 'success');
             }
         }
 
         function buildFormattedOrderText(order) {
             const lines = [
-                '========================================',
-                'DISTRIBUIDORA DE CARNES D&E LLC',
-                'DRIVER ORDER DISPATCH',
-                '========================================',
-                `Driver Name : ${order.driver}`,
+                `▶ *DRIVER NAME : ${String(order.driver).toUpperCase()}*`,
                 `Client Name : ${order.client}`,
                 `Date / Time : ${order.timestamp}`,
-                `Weight Unit : ${order.unit.toUpperCase()}`,
                 '----------------------------------------',
                 'ORDER ITEMS:',
                 ''
@@ -850,31 +1357,127 @@
                 lines.push(`${idx + 1}. ${item.name.toUpperCase()} (${item.brand})`);
                 lines.push(`   Boxes: ${item.boxCount}`);
                 item.boxWeights.forEach((w, bIdx) => {
-                    lines.push(`   - Box ${bIdx + 1}: ${w.toFixed(2)} ${order.unit}`);
+                    lines.push(`   - Box ${bIdx + 1}: ${Number(w).toFixed(2)} lbs`);
                 });
-                lines.push(`   Subtotal Weight: ${item.subtotalWeight.toFixed(2)} ${order.unit}`);
+                lines.push(`   Subtotal Weight: ${Number(item.subtotalWeight).toFixed(2)} lbs`);
                 lines.push('');
             });
 
-            lines.push('========================================');
+            lines.push('----------------------------------------');
             lines.push(`TOTAL BOXES  : ${order.grandBoxes}`);
-            lines.push(`GRAND WEIGHT : ${order.grandWeight.toFixed(2)} ${order.unit}`);
-            lines.push('========================================');
+            lines.push(`GRAND WEIGHT : ${Number(order.grandWeight).toFixed(2)} lbs`);
 
             return lines.join('\n');
         }
 
         // ==========================================
+        // END-OF-DAY BATCH REPORT BUILDER & DISPATCH
+        // ==========================================
+        function getFilteredHistoryOrders() {
+            const allOrders = getStoredOrders();
+            const filterEl = document.getElementById('history-driver-filter');
+            const filterDriver = filterEl ? filterEl.value : 'ALL';
+            const filtered = filterDriver === 'ALL'
+                ? allOrders
+                : allOrders.filter(o => (o.driver || '').trim().toLowerCase() === filterDriver.toLowerCase());
+            return { allOrders, filtered, filterDriver };
+        }
+
+        function buildEndOfDayBatchReport(orders, filterDriver) {
+            const chronologicalOrders = [...orders].reverse();
+            const todayDate = new Date().toLocaleDateString('en-US', {
+                weekday: 'short', month: 'short', day: '2-digit', year: 'numeric'
+            });
+
+            const driverHeader = filterDriver === 'ALL' ? 'All Drivers' : filterDriver;
+            const totalBoxes = chronologicalOrders.reduce((sum, o) => sum + (Number(o.grandBoxes) || 0), 0);
+            const totalWeight = chronologicalOrders.reduce((sum, o) => sum + (Number(o.grandWeight) || 0), 0);
+
+            const lines = [
+                `Report Date  : ${todayDate}`,
+                `Driver(s)    : ${driverHeader}`,
+                `Total Orders : ${chronologicalOrders.length}`,
+                '--------------------------------------------------',
+                ''
+            ];
+
+            chronologicalOrders.forEach((order, orderIdx) => {
+                lines.push(`▶ *ORDER #${orderIdx + 1} — ${order.client.toUpperCase()}*`);
+                lines.push(`*DRIVER NAME: ${String(order.driver).toUpperCase()}* | Time: ${order.timestamp}`);
+
+                (order.products || []).forEach((item, itemIdx) => {
+                    const weightsFormatted = (item.boxWeights || [])
+                        .map((w, bIdx) => `Box ${bIdx + 1}: ${Number(w).toFixed(2)}`)
+                        .join(', ');
+                    lines.push(`  ${itemIdx + 1}. ${item.name.toUpperCase()} (${item.brand})`);
+                    lines.push(`     Boxes: ${item.boxCount} | Subtotal: ${Number(item.subtotalWeight).toFixed(2)} lbs`);
+                    lines.push(`     Weights: [${weightsFormatted}]`);
+                });
+
+                lines.push(`  >> Order Total: ${order.grandBoxes} Boxes | ${Number(order.grandWeight).toFixed(2)} lbs`);
+                lines.push('--------------------------------------------------');
+                lines.push('');
+            });
+
+            lines.push('END-OF-DAY GRAND TOTALS');
+            lines.push(`Total Orders : ${chronologicalOrders.length}`);
+            lines.push(`Total Boxes  : ${totalBoxes}`);
+            lines.push(`Total Weight : ${totalWeight.toFixed(2)} lbs`);
+
+            return lines.join('\n');
+        }
+
+        function sendAllHistoryOrdersEmail() {
+            const { filtered: orders, filterDriver } = getFilteredHistoryOrders();
+            if (orders.length === 0) {
+                showToast(t('toastNoOrdersSend'), 'error');
+                return;
+            }
+
+            const todayShort = new Date().toLocaleDateString('en-US', {
+                month: 'short', day: '2-digit', year: 'numeric'
+            });
+            const driverLabel = filterDriver === 'ALL' ? 'All Drivers' : filterDriver;
+            const subject = `End of Day Orders (${orders.length}) - ${driverLabel} - ${todayShort}`;
+            const body = buildEndOfDayBatchReport(orders, filterDriver);
+            const mailtoHref = `mailto:${TARGET_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+            showToast(t('toastOpeningEmailAll', { count: orders.length }), 'success');
+            triggerMailtoSafely(mailtoHref);
+        }
+
+        function copyAllHistoryOrdersText() {
+            const { filtered: orders, filterDriver } = getFilteredHistoryOrders();
+            if (orders.length === 0) {
+                showToast(t('toastNoOrdersCopy'), 'error');
+                return;
+            }
+            const report = buildEndOfDayBatchReport(orders, filterDriver);
+            copyTextToClipboard(report);
+        }
+
+        // ==========================================
         // RECEIPT VIEW & CLIPBOARD
         // ==========================================
-        function showReceiptView(order) {
+        function showReceiptView(order, sentViaCloud = false) {
+            lastSavedViaCloud = sentViaCloud;
             document.getElementById('view-new-order').classList.add('hidden');
             document.getElementById('view-history').classList.add('hidden');
             document.getElementById('view-receipt').classList.remove('hidden');
 
+            const titleEl = document.getElementById('receipt-banner-title');
+            const subEl = document.getElementById('receipt-banner-subtitle');
+
+            if (sentViaCloud) {
+                titleEl.textContent = t('receiptSyncedTitle');
+                subEl.innerHTML = t('receiptSyncedSub');
+            } else {
+                titleEl.textContent = t('receiptSavedTitle');
+                subEl.innerHTML = t('receiptSavedSub');
+            }
+
             document.getElementById('receipt-timestamp').textContent = order.timestamp;
             document.getElementById('receipt-text-preview').textContent = order.formattedText;
-            document.getElementById('receipt-mailto-btn').href = order.mailtoHref;
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -885,10 +1488,9 @@
         }
 
         function copyTextToClipboard(text) {
-            // Try modern Clipboard API first, then fallback to execCommand('copy')
             if (navigator.clipboard && window.isSecureContext) {
                 navigator.clipboard.writeText(text).then(() => {
-                    showToast('Order details copied to clipboard!', 'success');
+                    showToast(t('toastCopied'), 'success');
                 }).catch(() => {
                     fallbackExecCommandCopy(text);
                 });
@@ -908,12 +1510,12 @@
             try {
                 const successful = document.execCommand('copy');
                 if (successful) {
-                    showToast('Order details copied to clipboard!', 'success');
+                    showToast(t('toastCopied'), 'success');
                 } else {
-                    showToast('Unable to copy automatically. Please select text manually.', 'error');
+                    showToast(t('toastCopyManual'), 'error');
                 }
             } catch (err) {
-                showToast('Copy failed. Please copy from the preview box.', 'error');
+                showToast(t('toastCopyFailed'), 'error');
             }
             document.body.removeChild(textarea);
         }
@@ -924,9 +1526,73 @@
             products = [];
             nextProductId = 1;
             addProductItem();
-            recalculateTotals();
             switchTab('new-order');
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // GOOGLE SHEETS OFFICE SYNC
+        // ==========================================
+        function toggleCloudSettings() {
+            const panel = document.getElementById('cloud-settings-panel');
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                document.getElementById('google-sheet-url-input').value = getGoogleSheetUrl();
+            }
+        }
+
+        function saveGoogleSheetUrl() {
+            const input = document.getElementById('google-sheet-url-input').value.trim();
+            try {
+                window.localStorage.setItem(CLOUD_URL_KEY, input);
+            } catch (e) {}
+            updateCloudUiState();
+            document.getElementById('cloud-settings-panel').classList.add('hidden');
+            if (input) {
+                showToast(t('toastSyncConnected'), 'success');
+                syncFromGoogleSheet(true);
+            } else {
+                showToast(t('toastSyncCleared'), 'info');
+            }
+        }
+
+        function updateCloudUiState() {
+            const hasCloud = Boolean(getGoogleSheetUrl());
+            const badge = document.getElementById('cloud-sync-badge');
+            const refreshBtn = document.getElementById('refresh-cloud-btn');
+            const subtitle = document.getElementById('history-subtitle');
+
+            if (hasCloud) {
+                badge.classList.remove('hidden');
+                refreshBtn.classList.remove('hidden');
+                subtitle.textContent = t('historySubCloud');
+            } else {
+                badge.classList.add('hidden');
+                refreshBtn.classList.add('hidden');
+                subtitle.textContent = t('historySubLocal');
+            }
+        }
+
+        async function syncFromGoogleSheet(notifyUser = false) {
+            const sheetUrl = getGoogleSheetUrl();
+            if (!sheetUrl) return;
+
+            try {
+                const res = await fetch(sheetUrl);
+                if (!res.ok) throw new Error('Network error');
+                const remoteOrders = await res.json();
+                if (Array.isArray(remoteOrders)) {
+                    const seenIds = new Set(remoteOrders.map(o => o.id));
+                    const localOnly = inMemoryOrders.filter(o => !seenIds.has(o.id));
+                    const merged = [...remoteOrders, ...localOnly].slice(0, 100);
+                    persistOrders(merged);
+                    updateHistoryBadge();
+                    renderHistoryList();
+                    if (notifyUser) showToast(t('toastSyncedCount', { count: remoteOrders.length }), 'success');
+                }
+            } catch (err) {
+                if (notifyUser) showToast(t('toastSyncError'), 'error');
+            }
         }
 
         // ==========================================
@@ -937,17 +1603,37 @@
         }
 
         function saveOrderToStorage(order) {
-            const updated = [order, ...inMemoryOrders].slice(0, 50);
+            const updated = [order, ...inMemoryOrders].slice(0, 100);
             persistOrders(updated);
             updateHistoryBadge();
         }
 
         function deleteSingleOrder(orderId) {
             const updated = inMemoryOrders.filter(o => o.id !== orderId);
+            expandedOrderIds.delete(orderId);
             persistOrders(updated);
             updateHistoryBadge();
             renderHistoryList();
-            showToast('Order removed from history.', 'info');
+            showToast(t('toastOrderRemoved'), 'info');
+        }
+
+        function toggleHistoryOrderDetails(orderId) {
+            if (expandedOrderIds.has(orderId)) {
+                expandedOrderIds.delete(orderId);
+            } else {
+                expandedOrderIds.add(orderId);
+            }
+
+            const detailsEl = document.getElementById(`order-details-${orderId}`);
+            const chevronEl = document.getElementById(`order-chevron-${orderId}`);
+            const labelEl = document.getElementById(`order-toggle-label-${orderId}`);
+
+            if (detailsEl && chevronEl && labelEl) {
+                const isExpanded = expandedOrderIds.has(orderId);
+                detailsEl.classList.toggle('hidden', !isExpanded);
+                chevronEl.classList.toggle('rotate-180', isExpanded);
+                labelEl.textContent = isExpanded ? t('hideDetails') : t('viewDetails');
+            }
         }
 
         function updateHistoryBadge() {
@@ -956,64 +1642,120 @@
         }
 
         function renderHistoryList() {
-            const orders = getStoredOrders();
+            const { allOrders, filtered: orders, filterDriver } = getFilteredHistoryOrders();
+
             const container = document.getElementById('history-list-container');
             const clearBtn = document.getElementById('clear-history-btn');
+            const batchCard = document.getElementById('batch-email-card');
+            const batchTitle = document.getElementById('batch-summary-title');
+            const batchTotals = document.getElementById('batch-summary-totals');
+
+            if (allOrders.length === 0) {
+                clearBtn.classList.add('hidden');
+            } else {
+                clearBtn.classList.remove('hidden');
+            }
 
             if (orders.length === 0) {
-                clearBtn.classList.add('hidden');
+                batchCard.classList.add('hidden');
                 container.innerHTML = `
                     <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
                         <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                         </div>
-                        <h3 class="text-base font-bold text-slate-800">No Saved Orders Yet</h3>
-                        <p class="text-xs text-slate-500 mt-1">Completed orders will appear here so you can review or re-send them anytime.</p>
+                        <h3 class="text-base font-bold text-slate-800">${escapeHtml(t('noOrdersTitle'))}</h3>
+                        <p class="text-xs text-slate-500 mt-1">${escapeHtml(t('noOrdersSub'))}</p>
                     </div>
                 `;
                 return;
             }
 
-            clearBtn.classList.remove('hidden');
-            container.innerHTML = orders.map((order, idx) => {
+            // Update End-of-Day Batch Card summary
+            batchCard.classList.remove('hidden');
+            const totalBoxes = orders.reduce((sum, o) => sum + (Number(o.grandBoxes) || 0), 0);
+            const totalWeight = orders.reduce((sum, o) => sum + (Number(o.grandWeight) || 0), 0);
+            const driverSuffix = filterDriver === 'ALL' ? '' : ` (${filterDriver})`;
+            const orderWord = orders.length === 1 ? t('orderSingular') : t('orderPlural');
+            const boxWordSummary = totalBoxes === 1 ? t('boxSingular') : t('boxPlural');
+            batchTitle.textContent = `${orders.length} ${orderWord} ${t('readyToSend')}${driverSuffix}`;
+            batchTotals.textContent = `${totalBoxes} ${boxWordSummary} • ${totalWeight.toFixed(2)} lbs`;
+
+            container.innerHTML = orders.map((order) => {
+                const isExpanded = expandedOrderIds.has(order.id);
                 const subject = `New Order - ${order.client} - Driver: ${order.driver}`;
-                const mailto = `mailto:${TARGET_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(order.formattedText)}`;
-                const itemBreakdown = order.products.map(p => {
-                    const weightsList = p.boxWeights.map((w, i) => `B${i + 1}: ${Number(w).toFixed(2)}`).join(', ');
-                    return `<div class="text-xs text-slate-700 py-1 border-b border-slate-100 last:border-b-0">
-                        <span class="font-bold text-slate-900">${p.boxCount}x ${escapeHtml(p.name)}</span> (${escapeHtml(p.brand)})  
-                        <span class="font-mono font-bold text-crimson-700">${Number(p.subtotalWeight).toFixed(2)} ${escapeHtml(order.unit)}</span>
-                        <div class="text-[11px] font-mono text-slate-500 mt-0.5">[${weightsList}]</div>
+                const formatted = buildFormattedOrderText(order);
+                const mailto = `mailto:${TARGET_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(formatted)}`;
+                const itemCount = (order.products || []).length;
+
+                const itemBreakdown = (order.products || []).map((p, idx) => {
+                    const boxPills = (p.boxWeights || []).map((w, i) => `
+                        <span class="inline-flex items-center px-2 py-0.5 rounded bg-white border border-slate-200 text-[11px] font-mono text-slate-700">
+                            ${escapeHtml(t('boxSingular'))} ${i + 1}: <strong class="ml-1 text-slate-900">${Number(w).toFixed(2)} lbs</strong>
+                        </span>
+                    `).join('');
+
+                    return `<div class="py-2.5 border-b border-slate-200/80 last:border-b-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-extrabold text-slate-900">${idx + 1}. ${escapeHtml(p.name)}</span>
+                                <span class="text-xs font-semibold text-slate-500">(${escapeHtml(p.brand)})</span>
+                            </div>
+                            <span class="text-xs font-mono font-bold text-crimson-700">${p.boxCount} ${p.boxCount === 1 ? escapeHtml(t('boxSingular')) : escapeHtml(t('boxPlural'))} • ${Number(p.subtotalWeight).toFixed(2)} lbs</span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 mt-1.5">
+                            ${boxPills}
+                        </div>
                     </div>`;
                 }).join('');
 
+                const prodWord = itemCount === 1 ? t('productSingular') : t('productPlural');
+                const cardBoxWord = order.grandBoxes === 1 ? t('boxSingular') : t('boxPlural');
+
                 return `
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                            <div>
-                                <span class="text-xs font-extrabold uppercase text-crimson-700">Driver: ${escapeHtml(order.driver)}</span>
-                                <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(order.client)}</h3>
+                        <button type="button" onclick="toggleHistoryOrderDetails('${escapeHtml(order.id)}')"
+                            aria-expanded="${isExpanded ? 'true' : 'false'}"
+                            class="w-full text-left px-4 py-3.5 bg-slate-50 hover:bg-slate-100/80 transition flex items-center justify-between gap-3">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-xs font-extrabold uppercase text-crimson-700">${escapeHtml(t('driverPrefix'))}: ${escapeHtml(order.driver)}</span>
+                                    <span class="text-[11px] font-mono text-slate-400">• ${escapeHtml(order.timestamp)}</span>
+                                </div>
+                                <h3 class="text-base font-extrabold text-slate-900 truncate mt-0.5">${escapeHtml(order.client)}</h3>
+                                <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                                    <span class="text-xs font-mono font-bold bg-slate-900 text-white px-2 py-0.5 rounded">
+                                        ${order.grandBoxes} ${escapeHtml(cardBoxWord)} • ${Number(order.grandWeight).toFixed(2)} lbs
+                                    </span>
+                                    <span class="text-xs font-semibold text-slate-500">
+                                        ${itemCount} ${escapeHtml(prodWord)}
+                                    </span>
+                                </div>
                             </div>
-                            <div class="text-right">
-                                <span class="block text-xs font-mono text-slate-500">${escapeHtml(order.timestamp)}</span>
-                                <span class="inline-block mt-1 text-xs font-mono font-bold bg-slate-900 text-white px-2 py-0.5 rounded">
-                                    ${order.grandBoxes} Boxes  ${Number(order.grandWeight).toFixed(2)} ${escapeHtml(order.unit)}
+                            <div class="flex items-center gap-1.5 flex-shrink-0 text-slate-600">
+                                <span id="order-toggle-label-${escapeHtml(order.id)}" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 hidden sm:inline">
+                                    ${escapeHtml(isExpanded ? t('hideDetails') : t('viewDetails'))}
                                 </span>
+                                <div class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center shadow-xs">
+                                    <svg id="order-chevron-${escapeHtml(order.id)}" class="w-4 h-4 text-slate-700 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+                                    </svg>
+                                </div>
                             </div>
-                        </div>
-                        <div class="p-4">
-                            <div class="mb-3 bg-slate-50/70 rounded-xl px-3 py-2 border border-slate-200/80">
+                        </button>
+
+                        <div id="order-details-${escapeHtml(order.id)}" class="${isExpanded ? '' : 'hidden'} p-4 border-t border-slate-200 bg-white space-y-3">
+                            <div class="bg-slate-50 rounded-xl px-3.5 py-1 border border-slate-200/80">
                                 ${itemBreakdown}
                             </div>
                             <div class="flex gap-2">
                                 <a href="${mailto}" target="_top" onclick="triggerMailtoSafely(this.href, event)" class="flex-1 py-2.5 px-3 bg-crimson-700 hover:bg-crimson-800 text-white text-xs font-extrabold uppercase tracking-wider rounded-xl text-center transition">
-                                    Re-Send Email
+                                    ${escapeHtml(t('sendSingleEmail'))}
                                 </a>
-                                <button type="button" onclick="copyHistoryOrder(${idx})" class="py-2.5 px-3.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl border border-slate-300 transition">
-                                    Copy Receipt
+                                <button type="button" onclick="copyOrderById('${escapeHtml(order.id)}')" class="py-2.5 px-3.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl border border-slate-300 transition">
+                                    ${escapeHtml(t('copyReceipt'))}
                                 </button>
                                 <button type="button" onclick="deleteSingleOrder('${escapeHtml(order.id)}')" aria-label="Delete Order" class="py-2.5 px-3 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold rounded-xl border border-red-200 transition">
-                                    Delete
+                                    ${escapeHtml(t('deleteBtn'))}
                                 </button>
                             </div>
                         </div>
@@ -1022,10 +1764,10 @@
             }).join('');
         }
 
-        function copyHistoryOrder(index) {
-            const orders = getStoredOrders();
-            if (orders[index]) {
-                copyTextToClipboard(orders[index].formattedText);
+        function copyOrderById(orderId) {
+            const order = getStoredOrders().find(o => o.id === orderId);
+            if (order) {
+                copyTextToClipboard(buildFormattedOrderText(order));
             }
         }
 
@@ -1042,7 +1784,7 @@
             document.getElementById('clear-confirm-box').classList.add('hidden');
             updateHistoryBadge();
             renderHistoryList();
-            showToast('Order history cleared.', 'info');
+            showToast(t('toastHistoryCleared'), 'info');
         }
 
         // ==========================================
@@ -1071,7 +1813,11 @@
                 tabHistBtn.className = 'flex-1 py-3 text-sm font-bold text-center border-b-2 border-crimson-600 text-white flex items-center justify-center gap-2';
                 tabNewBtn.className = 'flex-1 py-3 text-sm font-bold text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-2';
 
+                syncHistoryDriverFilterOptions();
                 renderHistoryList();
+                if (getGoogleSheetUrl()) {
+                    syncFromGoogleSheet(false);
+                }
             }
         }
 
