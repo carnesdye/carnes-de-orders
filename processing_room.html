@@ -1,0 +1,1510 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Processing Room — Taco Meat Batch & Marinade Estimator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen antialiased pb-12">
+
+    <!-- Simple Top Bar -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shadow">
+                    <i data-lucide="scale" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 id="hdr-title" class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">Processing Room</h1>
+                    <p id="hdr-subtitle" class="text-[11px] text-slate-400">Taco Meat Batch &amp; +25% Marinade Estimator</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" id="lang-toggle-btn" onclick="toggleLanguage()"
+                    class="px-2.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-extrabold text-amber-300 flex items-center gap-1 transition cursor-pointer"
+                    title="Switch Language / Cambiar Idioma">
+                    <i data-lucide="languages" class="w-4 h-4"></i>
+                    <span id="lang-toggle-label">ES</span>
+                </button>
+                <button type="button" onclick="openHistoryModal()"
+                    class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition cursor-pointer">
+                    <i data-lucide="history" class="w-4 h-4 text-amber-400"></i>
+                    <span id="btn-saved-label">Saved</span>
+                    <span id="history-count-badge" class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-full bg-amber-500 text-slate-950">0</span>
+                </button>
+                <button type="button" onclick="startNewBatch()"
+                    class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition cursor-pointer">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span id="btn-new-batch-label" class="hidden sm:inline">New Batch</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Single-Column Flow -->
+    <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- STEP 1: Batch Info & Taco Meat Type -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="step1-title" class="text-xs font-bold uppercase tracking-wider text-slate-400">1. Batch &amp; Meat Type</span>
+                <span id="live-date-display" class="text-xs font-mono text-slate-500"></span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="batch-id-input" id="lbl-batch-id" class="block text-xs font-semibold text-slate-600 mb-1">Batch / Lot #</label>
+                    <input type="text" id="batch-id-input" onchange="saveMeta()"
+                        class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                </div>
+                <div>
+                    <label for="operator-input" class="block text-xs font-semibold text-slate-600 mb-1"><span id="lbl-operator">Operator Name</span> <span class="text-red-600">*</span></label>
+                    <input type="text" id="operator-input" required placeholder="Required to save batch" oninput="clearOperatorError()" onchange="saveMeta()"
+                        class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                </div>
+            </div>
+
+            <!-- 2 Checkboxes: Taco Beef & Taco Pork -->
+            <div>
+                <p id="lbl-select-meat" class="text-xs font-semibold text-slate-600 mb-2">Select Taco Meat Type (Adds +25% marinade; leave unchecked for Natural):</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <label for="chk-taco-beef" id="label-taco-beef"
+                        class="flex items-center gap-3 p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:border-amber-400 cursor-pointer transition select-none">
+                        <input type="checkbox" id="chk-taco-beef" onchange="handleCategoryToggle('Taco Beef')"
+                            class="w-5 h-5 rounded accent-amber-600 cursor-pointer">
+                        <div>
+                            <span id="lbl-beef-title" class="block text-sm font-extrabold text-slate-900">Taco Beef</span>
+                            <span id="lbl-beef-sub" class="block text-[11px] text-slate-500">Adds +25% marinade</span>
+                        </div>
+                    </label>
+
+                    <label for="chk-taco-pork" id="label-taco-pork"
+                        class="flex items-center gap-3 p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:border-rose-400 cursor-pointer transition select-none">
+                        <input type="checkbox" id="chk-taco-pork" onchange="handleCategoryToggle('Taco Pork')"
+                            class="w-5 h-5 rounded accent-rose-600 cursor-pointer">
+                        <div>
+                            <span id="lbl-pork-title" class="block text-sm font-extrabold text-slate-900">Taco Pork</span>
+                            <span id="lbl-pork-sub" class="block text-[11px] text-slate-500">Adds +25% marinade</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 2: Add Product Form -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <span id="step2-title" class="text-xs font-bold uppercase tracking-wider text-slate-400">2. Add Product</span>
+                <span id="selected-type-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Natural (No Marinade)</span>
+            </div>
+
+            <form id="entry-form" onsubmit="handleFormSubmit(event)" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <!-- Brand Name (Required with Datalist) -->
+                    <div class="sm:col-span-3">
+                        <label for="product-brand" id="lbl-brand" class="block text-xs font-semibold text-slate-600 mb-1">Brand *</label>
+                        <input type="text" id="product-brand" required autocomplete="off" list="brand-suggestions"
+                            placeholder="Select or type brand"
+                            class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                        <datalist id="brand-suggestions">
+                            <option value="Rancho17">
+                            <option value="Praderas">
+                            <option value="Sukarne">
+                            <option value="Seaboard">
+                            <option value="Pul">
+                            <option value="Minerva">
+                            <option value="Excel">
+                            <option value="Swift">
+                            <option value="Creekstone">
+                            <option value="4Star">
+                            <option value="STX">
+                            <option value="Ramada">
+                            <option value="Caviness">
+                            <option value="Gusi">
+                            <option value="Sustainable Beef">
+                            <option value="Wolverine">
+                            <option value="Harris Ranch">
+                            <option value="Skiba">
+                            <option value="CBCO">
+                            <option value="Smithfield">
+                            <option value="Blue Ribbon">
+                            <option value="Tyson">
+                            <option value="Boneprime">
+                            <option value="Granjero Feliz">
+                            <option value="Harmony">
+                            <option value="American food">
+                            <option value="Pastor Caja">
+                            <option value="Sanderson">
+                            <option value="Coverwagon">
+                            <option value="Unico">
+                            <option value="Los Cabos">
+                            <option value="WestCreek">
+                        </datalist>
+                    </div>
+
+                    <!-- Product Name -->
+                    <div class="sm:col-span-3">
+                        <label for="product-name" id="lbl-product-name" class="block text-xs font-semibold text-slate-600 mb-1">Product Name *</label>
+                        <input type="text" id="product-name" required autocomplete="off" list="product-suggestions"
+                            placeholder="e.g., Chuck Roll, Pork Butt"
+                            class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                        <datalist id="product-suggestions">
+                            <option value="Beef Chuck Roll">
+                            <option value="Beef Brisket Trim">
+                            <option value="Beef 80/20 Trim">
+                            <option value="Pork Butt">
+                            <option value="Pork Cushion Meat">
+                        </datalist>
+                    </div>
+
+                    <!-- Individual Box Weights (Optional) -->
+                    <div class="sm:col-span-4">
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="product-box-weights" id="lbl-each-box-wt" class="block text-xs font-semibold text-slate-600">Each Box Weight (lbs)</label>
+                            <span id="live-box-count-badge" class="text-[11px] font-mono font-bold text-blue-600">0 boxes</span>
+                        </div>
+                        <input type="text" id="product-box-weights" oninput="handleBoxWeightsInput()"
+                            placeholder="e.g., 62.5, 64.0, 61.8"
+                            class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                    </div>
+
+                    <!-- Raw Weight -->
+                    <div class="sm:col-span-2">
+                        <label for="product-weight" id="lbl-total-raw-wt" class="block text-xs font-semibold text-slate-600 mb-1">Total Raw Wt *</label>
+                        <input type="number" id="product-weight" step="0.01" min="0.01" required oninput="handleManualWeightChange()"
+                            placeholder="0.00"
+                            class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                    </div>
+                </div>
+                <p id="lbl-box-tip" class="text-[11px] text-slate-400">Tip: Type each box weight separated by spaces or commas (e.g., <span class="font-mono text-slate-600">64.2 65.5 63.1</span>) to auto-count boxes and sum total weight, or enter Total Raw Wt directly.</p>
+
+                <!-- Conditional Cost Row + Add Button -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end pt-1">
+                    <div id="cost-field-wrapper" class="sm:col-span-7">
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="product-cost" id="cost-input-label" class="text-xs font-bold text-blue-900">Cost per lb ($/lb) (Optional)</label>
+                            <button type="button" id="cost-mode-toggle" onclick="toggleCostEntryMode()"
+                                class="text-[11px] font-bold text-blue-700 hover:text-blue-900 underline cursor-pointer">
+                                Switch to Total $
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 font-mono font-bold text-slate-500 text-sm">$</span>
+                            <input type="number" id="product-cost" step="0.01" min="0" placeholder="0.00"
+                                class="w-full pl-7 pr-14 py-2.5 bg-blue-50/70 border border-blue-300 rounded-xl text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                            <span id="cost-unit-suffix" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono font-bold text-blue-700">/ lb</span>
+                        </div>
+                    </div>
+
+                    <div id="add-btn-wrapper" class="sm:col-span-5">
+                        <button type="submit"
+                            class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow flex items-center justify-center gap-2 transition cursor-pointer">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span id="btn-add-product">Add Product</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- STEP 3: Batch Products List -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400"><span id="step3-title">3. Products in Batch</span> (<span id="item-count-text">0</span>)</span>
+                <button type="button" id="btn-clear-all" onclick="clearCurrentBatch()" class="text-xs font-semibold text-slate-400 hover:text-red-600 transition cursor-pointer">
+                    Clear All
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50">
+                            <th id="th-brand-col" class="py-2.5 pl-4 pr-2 w-36">Brand *</th>
+                            <th id="th-product-col" class="py-2.5 px-2">Product *</th>
+                            <th id="th-boxwt-col" class="py-2.5 px-2 w-40">Each Box Wt (lbs)</th>
+                            <th id="th-rawwt-col" class="py-2.5 px-2 text-right w-24">Raw Wt</th>
+                            <th id="th-rate-col" class="py-2.5 px-2 text-right w-22">$/lb</th>
+                            <th id="th-cost-col" class="py-2.5 px-2 text-right w-26">Total $</th>
+                            <th class="py-2.5 pl-2 pr-3 w-10"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="entries-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+            </div>
+
+            <div id="empty-state" class="py-10 px-4 text-center">
+                <p id="empty-title" class="text-sm font-semibold text-slate-500">No products added yet</p>
+                <p id="empty-subtitle" class="text-xs text-slate-400 mt-1">Select Taco Beef or Taco Pork above and add your cuts.</p>
+            </div>
+        </section>
+
+        <!-- STEP 4: Final Estimate (+25% Marinade on Total) & Save for WhatsApp -->
+        <section class="bg-slate-900 text-white rounded-2xl shadow-lg p-4 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between">
+                <span id="step4-title" class="text-xs font-bold uppercase tracking-wider text-slate-400">4. Final Batch Estimate (+25% Marinade on Total)</span>
+                <span id="summary-category-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">Natural</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div class="bg-slate-800/80 rounded-xl p-3.5 border border-slate-700/70">
+                    <span id="card-raw-wt-lbl" class="block text-[11px] text-slate-400 font-semibold">Total Raw Wt</span>
+                    <span id="stat-raw-weight" class="block text-xl font-mono font-extrabold text-white mt-0.5">0.00 lbs</span>
+                    <span id="stat-total-boxes" class="block text-[11px] text-slate-400 font-mono mt-0.5">0 boxes</span>
+                </div>
+
+                <div class="bg-slate-800/80 rounded-xl p-3.5 border border-slate-700/70">
+                    <span id="card-total-cost-lbl" class="block text-[11px] text-slate-400 font-semibold">Total Cost</span>
+                    <span id="stat-total-cost" class="block text-xl font-mono font-extrabold text-white mt-0.5">$0.00</span>
+                    <span id="card-all-prod-sub" class="block text-[11px] text-slate-400 mt-0.5">All products</span>
+                </div>
+
+                <div class="bg-indigo-950/60 rounded-xl p-3.5 border border-indigo-500/40 col-span-2 sm:col-span-1">
+                    <span id="card-raw-val-lbl" class="block text-[11px] text-indigo-300 font-semibold">Raw Value / lb (Before)</span>
+                    <span id="stat-raw-value-per-lb" class="block text-xl font-mono font-extrabold text-indigo-300 mt-0.5">$0.00 / lb</span>
+                    <span id="card-raw-val-sub" class="block text-[11px] text-indigo-200/70 mt-0.5">Cost ÷ Raw Wt</span>
+                </div>
+
+                <div id="card-est-mar-box" class="bg-emerald-950/70 rounded-xl p-3.5 border border-emerald-700/50">
+                    <span id="card-est-mar-lbl" class="block text-[11px] text-emerald-300 font-semibold">Est. Total (+25%)</span>
+                    <span id="stat-marinated-weight" class="block text-xl font-mono font-extrabold text-emerald-400 mt-0.5">0.00 lbs</span>
+                    <span id="stat-marinade-gain" class="block text-[11px] text-emerald-300/80 font-mono mt-0.5">+0.00 lbs marinade</span>
+                </div>
+
+                <div id="card-est-val-box" class="bg-amber-950/60 rounded-xl p-3.5 border border-amber-600/40">
+                    <span id="card-est-val-lbl" class="block text-[11px] text-amber-300 font-semibold">Est. Value / lb (+25%)</span>
+                    <span id="stat-value-per-lb" class="block text-xl font-mono font-extrabold text-amber-400 mt-0.5">$0.00 / lb</span>
+                    <span id="card-est-val-sub" class="block text-[11px] text-amber-200/70 mt-0.5">Cost ÷ +25% Wt</span>
+                </div>
+
+                <!-- Adjustable Actual Weight After Marinade -->
+                <div id="card-actual-wt-box" class="bg-slate-800 rounded-xl p-3.5 border border-sky-500/50 col-span-2 sm:col-span-1 space-y-1.5">
+                    <div class="flex items-center justify-between gap-1">
+                        <label for="actual-marinated-input" id="card-actual-wt-lbl" class="block text-[11px] text-sky-300 font-bold">Actual Wt After Marinade</label>
+                        <button type="button" id="btn-reset-actual" onclick="resetActualMarinated()" class="text-[10px] text-slate-400 hover:text-white underline cursor-pointer">Reset</button>
+                    </div>
+                    <div class="relative">
+                        <input type="number" id="actual-marinated-input" step="0.01" min="0" placeholder="Enter actual lbs"
+                            oninput="handleActualMarinatedInput()"
+                            class="w-full pr-10 pl-2.5 py-1.5 bg-slate-900 border border-sky-500/60 rounded-lg font-mono font-bold text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-400">
+                        <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-mono text-slate-400">lbs</span>
+                    </div>
+                    <div id="actual-diff-readout" class="text-[11px] font-mono text-slate-400">
+                        Diff vs +25%: —
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Difference Banner (Shown when Actual Post-Marinade / Post-Cut Weight is entered) -->
+            <div id="actual-comparison-banner" class="hidden bg-slate-800/90 border border-sky-500/40 rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div>
+                    <span id="comp-wt-diff-lbl" class="block text-[11px] text-slate-400">Weight Diff (Actual vs +25% Est.)</span>
+                    <span id="comp-weight-diff" class="font-mono font-extrabold text-sm text-white">0.00 lbs (0.0%)</span>
+                </div>
+                <div>
+                    <span id="comp-act-val-lbl" class="block text-[11px] text-slate-400">Actual Value / lb (After Marinade)</span>
+                    <span id="comp-actual-val-lb" class="font-mono font-extrabold text-sm text-sky-300">$0.00 / lb</span>
+                </div>
+                <div>
+                    <span id="comp-val-diff-lbl" class="block text-[11px] text-slate-400">Value / lb Diff (Actual vs Before)</span>
+                    <span id="comp-val-diff" class="font-mono font-extrabold text-sm text-emerald-300">$0.00 / lb</span>
+                </div>
+            </div>
+
+            <button type="button" onclick="saveAndGenerateWhatsApp()"
+                class="w-full py-3.5 px-5 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm sm:text-base rounded-xl shadow-lg flex items-center justify-center gap-2 transition cursor-pointer">
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                <span id="btn-save-wa">Save Batch &amp; Create WhatsApp Text</span>
+            </button>
+
+            <!-- WhatsApp Output Box (Appears once saved) -->
+            <div id="whatsapp-output-card" class="hidden bg-slate-950 border border-emerald-500/40 rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        <span id="wa-ready-lbl" class="text-xs font-bold uppercase tracking-wider text-emerald-400">Ready to Paste into WhatsApp</span>
+                    </div>
+                    <button type="button" onclick="copyWhatsAppText('whatsapp-text-box')"
+                        class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span id="btn-copy-wa">Copy for WhatsApp</span>
+                    </button>
+                </div>
+                <textarea id="whatsapp-text-box" rows="9" readonly
+                    class="w-full bg-slate-900 text-slate-100 font-mono text-xs p-3 rounded-lg border border-slate-800 focus:outline-none select-all"></textarea>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Saved Batches Modal -->
+    <div id="history-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 id="modal-saved-title" class="text-base font-extrabold text-slate-900">Saved Batches</h3>
+                <button type="button" onclick="closeHistoryModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="history-list-container" class="p-4 overflow-y-auto space-y-3 flex-1 bg-slate-50"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        const STORAGE_ENTRIES_KEY = 'proc_room_simple_entries_v1';
+        const STORAGE_HISTORY_KEY = 'proc_room_simple_history_v1';
+        const STORAGE_META_KEY = 'proc_room_simple_meta_v1';
+        const MARINADE_FACTOR = 1.25;
+
+        const I18N = {
+            en: {
+                hdrTitle: 'Processing Room',
+                hdrSubtitle: 'Taco Meat Batch & +25% Marinade Estimator',
+                langBtn: 'ES',
+                saved: 'Saved',
+                newBatch: 'New Batch',
+                step1: '1. Batch & Meat Type',
+                batchId: 'Batch / Lot #',
+                operator: 'Operator Name',
+                operatorPlaceholder: 'Required to save batch',
+                selectMeat: 'Select Taco Meat Type (Adds +25% marinade; leave unchecked for Natural):',
+                tacoBeef: 'Taco Beef',
+                tacoPork: 'Taco Pork',
+                enablesCost: 'Adds +25% marinade',
+                step2: '2. Add Product',
+                standardCut: 'Natural (No Marinade)',
+                standard: 'Natural',
+                brandLbl: 'Brand *',
+                brandPlaceholder: 'Select or type brand',
+                productLbl: 'Product Name *',
+                productPlaceholder: 'e.g., Chuck Roll, Pork Butt',
+                eachBoxLbl: 'Each Box Weight (lbs)',
+                eachBoxPlaceholder: 'e.g., 62.5, 64.0, 61.8',
+                totalRawWtLbl: 'Total Raw Wt *',
+                boxTipHtml: 'Tip: Type each box weight separated by spaces or commas (e.g., <span class="font-mono text-slate-600">64.2 65.5 63.1</span>) to auto-count boxes and sum total weight, or enter Total Raw Wt directly.',
+                costPerLbLbl: 'Cost per lb ($/lb) (Optional)',
+                switchToTotal: 'Switch to Total $',
+                totalLineCostLbl: 'Total Line Cost ($) (Optional)',
+                switchToPerLb: 'Switch to $/lb',
+                unitTotal: 'total',
+                addProduct: 'Add Product',
+                step3: '3. Products in Batch',
+                clearAll: 'Clear All',
+                thBrand: 'Brand *',
+                thProduct: 'Product *',
+                thBoxWt: 'Each Box Wt (lbs)',
+                thRawWt: 'Raw Wt',
+                thTotalCost: 'Total $',
+                emptyTitle: 'No products added yet',
+                emptySub: 'Add your cuts above (check Taco Beef or Taco Pork if marinated).',
+                step4: '4. Final Batch Estimate (+25% Marinade on Total)',
+                step4Natural: '4. Final Batch Summary (Natural — No Marinade)',
+                cardRawWt: 'Total Raw Wt',
+                cardTotalCost: 'Total Cost',
+                cardAllProd: 'All products',
+                cardRawVal: 'Raw Value / lb (Before)',
+                cardRawValNatural: 'Natural Value / lb',
+                cardRawValSub: 'Cost ÷ Raw Wt',
+                cardEstMar: 'Est. Total (+25%)',
+                marinadeSuffix: 'marinade',
+                cardEstVal: 'Est. Value / lb (+25%)',
+                cardEstValSub: 'Cost ÷ +25% Wt',
+                cardActualWt: 'Actual Wt After Marinade',
+                cardActualWtNatural: 'Actual Final Wt (After Saw/Cut)',
+                reset: 'Reset',
+                actualPlaceholder: 'Enter actual lbs',
+                diffVs25Empty: 'Diff vs +25%: —',
+                diffVsRawEmpty: 'Saw/Trim Loss: —',
+                yieldWord: 'yield',
+                compWtDiff: 'Weight Diff (Actual vs +25% Est.)',
+                compWtDiffNatural: 'Cutting Weight Diff (Actual vs Raw)',
+                compActVal: 'Actual Value / lb (After Marinade)',
+                compActValNatural: 'Actual Final Value / lb (After Cut)',
+                compValDiff: 'Value / lb Diff (Actual vs Before)',
+                vsRaw: 'vs raw',
+                saveWaBtn: 'Save Batch & Create WhatsApp Text',
+                waReady: 'Ready to Paste into WhatsApp',
+                copyWa: 'Copy for WhatsApp',
+                modalSavedTitle: 'Saved Batches',
+                noSavedBatches: 'No saved batches yet.',
+                loadBtn: 'Load',
+                boxSingular: 'box',
+                boxPlural: 'boxes',
+                errBrand: 'Enter or select a Brand.',
+                errNameWt: 'Enter a product name and weight.',
+                errCostPerLb: 'Enter a valid cost per lb.',
+                errCostTotal: 'Enter a valid total cost.',
+                toastAdded: 'Added',
+                toastCleared: 'Cleared batch items',
+                toastNewBatch: 'Started new batch',
+                errOperator: 'Enter the Operator Name before saving.',
+                errNoProducts: 'Add at least one product before saving.',
+                errIncompleteRow: 'Every product row must have a Brand, Product Name, and weight before saving.',
+                toastSavedWa: 'Saved {id} & copied WhatsApp text!',
+                toastCopied: 'Copied to clipboard — ready to paste in WhatsApp!',
+                toastCopyManual: 'Select the text box and copy manually.',
+                toastLoaded: 'Loaded',
+                waHeader: 'PROCESSING ROOM',
+                waBatch: 'Batch',
+                waDate: 'Date',
+                waOperator: 'Operator',
+                waTotalRaw: 'Total Raw Weight',
+                waTotalCost: 'Total Cost',
+                waRawValBefore: 'Raw Value / lb (Before)',
+                waNaturalVal: 'Natural Value / lb',
+                waEstTotal25: 'Est. Total (+25% Marinade)',
+                waEstVal25: 'Est. Value / lb (+25%)',
+                waActualWtAfter: 'Actual Wt After Marinade',
+                waActualWtNatural: 'Actual Final Wt (After Cut)',
+                waGain: 'gain',
+                waYield: 'yield',
+                waDiffVs25: 'Diff vs +25% Est.',
+                waCuttingDiff: 'Cutting Loss / Diff',
+                waActualVal: 'Actual Value / lb'
+            },
+            es: {
+                hdrTitle: 'Cuarto de Proceso',
+                hdrSubtitle: 'Lote de Carne para Taco y Estimado +25% Marinado',
+                langBtn: 'EN',
+                saved: 'Guardados',
+                newBatch: 'Nuevo Lote',
+                step1: '1. Lote y Tipo de Carne',
+                batchId: 'Lote / Batch #',
+                operator: 'Nombre del Operador',
+                operatorPlaceholder: 'Obligatorio para guardar',
+                selectMeat: 'Seleccione Tipo de Carne para Taco (Agrega +25% marinado; deje sin marcar para Natural):',
+                tacoBeef: 'Taco Res',
+                tacoPork: 'Taco Puerco',
+                enablesCost: 'Agrega +25% marinado',
+                step2: '2. Agregar Producto',
+                standardCut: 'Natural (Sin Marinado)',
+                standard: 'Natural',
+                brandLbl: 'Marca *',
+                brandPlaceholder: 'Seleccione o escriba marca',
+                productLbl: 'Nombre del Producto *',
+                productPlaceholder: 'ej., Diezmillo, Espaldilla',
+                eachBoxLbl: 'Peso de Cada Caja (lbs)',
+                eachBoxPlaceholder: 'ej., 62.5, 64.0, 61.8',
+                totalRawWtLbl: 'Peso Crudo *',
+                boxTipHtml: 'Tip: Escriba el peso de cada caja separado por espacios o comas (ej., <span class="font-mono text-slate-600">64.2 65.5 63.1</span>) para contar cajas y sumar peso, o ingrese Peso Crudo directo.',
+                costPerLbLbl: 'Costo por lb ($/lb) (Opcional)',
+                switchToTotal: 'Cambiar a Total $',
+                totalLineCostLbl: 'Costo Total Línea ($) (Opcional)',
+                switchToPerLb: 'Cambiar a $/lb',
+                unitTotal: 'total',
+                addProduct: 'Agregar Producto',
+                step3: '3. Productos en el Lote',
+                clearAll: 'Limpiar Todo',
+                thBrand: 'Marca *',
+                thProduct: 'Producto *',
+                thBoxWt: 'Peso Cada Caja (lbs)',
+                thRawWt: 'Peso Crudo',
+                thTotalCost: 'Total $',
+                emptyTitle: 'Aún no hay productos agregados',
+                emptySub: 'Agregue sus cortes arriba (marque Taco Res o Taco Puerco si lleva marinado).',
+                step4: '4. Estimado Final del Lote (+25% Marinado al Total)',
+                step4Natural: '4. Resumen Final del Lote (Natural — Sin Marinado)',
+                cardRawWt: 'Peso Crudo Total',
+                cardTotalCost: 'Costo Total',
+                cardAllProd: 'Todos los productos',
+                cardRawVal: 'Valor Crudo / lb (Antes)',
+                cardRawValNatural: 'Valor Natural / lb',
+                cardRawValSub: 'Costo ÷ Peso Crudo',
+                cardEstMar: 'Total Est. (+25%)',
+                marinadeSuffix: 'marinado',
+                cardEstVal: 'Valor Est. / lb (+25%)',
+                cardEstValSub: 'Costo ÷ Peso +25%',
+                cardActualWt: 'Peso Real Después Marinado',
+                cardActualWtNatural: 'Peso Final Real (Post-Corte/Sierra)',
+                reset: 'Borrar',
+                actualPlaceholder: 'Ingrese lbs reales',
+                diffVs25Empty: 'Dif. vs +25%: —',
+                diffVsRawEmpty: 'Merma Corte: —',
+                yieldWord: 'rendimiento',
+                compWtDiff: 'Dif. Peso (Real vs Est. +25%)',
+                compWtDiffNatural: 'Dif. Peso Corte (Real vs Crudo)',
+                compActVal: 'Valor Real / lb (Post-Marinado)',
+                compActValNatural: 'Valor Final Real / lb (Post-Corte)',
+                compValDiff: 'Dif. Valor / lb (Real vs Antes)',
+                vsRaw: 'vs crudo',
+                saveWaBtn: 'Guardar Lote y Crear Texto WhatsApp',
+                waReady: 'Listo para Pegar en WhatsApp',
+                copyWa: 'Copiar para WhatsApp',
+                modalSavedTitle: 'Lotes Guardados',
+                noSavedBatches: 'Aún no hay lotes guardados.',
+                loadBtn: 'Cargar',
+                boxSingular: 'caja',
+                boxPlural: 'cajas',
+                errBrand: 'Ingrese o seleccione una Marca.',
+                errNameWt: 'Ingrese el nombre del producto y el peso.',
+                errCostPerLb: 'Ingrese un costo por lb válido.',
+                errCostTotal: 'Ingrese un costo total válido.',
+                toastAdded: 'Agregado',
+                toastCleared: 'Productos del lote eliminados',
+                toastNewBatch: 'Nuevo lote iniciado',
+                errOperator: 'Ingrese el Nombre del Operador antes de guardar.',
+                errNoProducts: 'Agregue al menos un producto antes de guardar.',
+                errIncompleteRow: 'Cada fila debe tener Marca, Producto y peso antes de guardar.',
+                toastSavedWa: '¡Lote {id} guardado y copiado para WhatsApp!',
+                toastCopied: '¡Copiado al portapapeles — listo para pegar en WhatsApp!',
+                toastCopyManual: 'Seleccione el cuadro de texto y copie manualmente.',
+                toastLoaded: 'Cargado',
+                waHeader: 'CUARTO DE PROCESO',
+                waBatch: 'Lote',
+                waDate: 'Fecha',
+                waOperator: 'Operador',
+                waTotalRaw: 'Peso Crudo Total',
+                waTotalCost: 'Costo Total',
+                waRawValBefore: 'Valor Crudo / lb (Antes)',
+                waNaturalVal: 'Valor Natural / lb',
+                waEstTotal25: 'Total Est. (+25% Marinado)',
+                waEstVal25: 'Valor Est. / lb (+25%)',
+                waActualWtAfter: 'Peso Real Post-Marinado',
+                waActualWtNatural: 'Peso Final Real (Post-Corte)',
+                waGain: 'aumento',
+                waYield: 'rendimiento',
+                waDiffVs25: 'Dif. vs Est. +25%',
+                waCuttingDiff: 'Merma / Dif. Corte',
+                waActualVal: 'Valor Real / lb'
+            }
+        };
+
+        let currentLang = 'en';
+        let entries = [];
+        let batchHistory = [];
+        let batchCategory = 'Standard';
+        let costEntryMode = 'per_lb'; // 'per_lb' or 'total'
+        let actualMarinatedWeight = null;
+        let lastSavedRecord = null;
+
+        function t(key) {
+            return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+        }
+
+        function formatCategoryLabel(cat) {
+            if (cat === 'Taco Beef') return t('tacoBeef');
+            if (cat === 'Taco Pork') return t('tacoPork');
+            return t('standard');
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'es' : 'en';
+            saveMeta();
+            applyLanguage();
+            renderAll();
+            if (lastSavedRecord && !document.getElementById('whatsapp-output-card').classList.contains('hidden')) {
+                document.getElementById('whatsapp-text-box').value = buildWhatsAppMessage(lastSavedRecord);
+            }
+            if (!document.getElementById('history-modal').classList.contains('hidden')) {
+                renderHistoryList();
+                lucide.createIcons();
+            }
+        }
+
+        function applyLanguage() {
+            document.documentElement.lang = currentLang;
+            document.getElementById('hdr-title').textContent = t('hdrTitle');
+            document.getElementById('hdr-subtitle').textContent = t('hdrSubtitle');
+            document.getElementById('lang-toggle-label').textContent = t('langBtn');
+            document.getElementById('btn-saved-label').textContent = t('saved');
+            document.getElementById('btn-new-batch-label').textContent = t('newBatch');
+            document.getElementById('step1-title').textContent = t('step1');
+            document.getElementById('lbl-batch-id').textContent = t('batchId');
+            document.getElementById('lbl-operator').textContent = t('operator');
+            document.getElementById('operator-input').placeholder = t('operatorPlaceholder');
+            document.getElementById('lbl-select-meat').textContent = t('selectMeat');
+            document.getElementById('lbl-beef-title').textContent = t('tacoBeef');
+            document.getElementById('lbl-beef-sub').textContent = t('enablesCost');
+            document.getElementById('lbl-pork-title').textContent = t('tacoPork');
+            document.getElementById('lbl-pork-sub').textContent = t('enablesCost');
+            document.getElementById('step2-title').textContent = t('step2');
+            document.getElementById('lbl-brand').textContent = t('brandLbl');
+            document.getElementById('product-brand').placeholder = t('brandPlaceholder');
+            document.getElementById('lbl-product-name').textContent = t('productLbl');
+            document.getElementById('product-name').placeholder = t('productPlaceholder');
+            document.getElementById('lbl-each-box-wt').textContent = t('eachBoxLbl');
+            document.getElementById('product-box-weights').placeholder = t('eachBoxPlaceholder');
+            document.getElementById('lbl-total-raw-wt').textContent = t('totalRawWtLbl');
+            document.getElementById('lbl-box-tip').innerHTML = t('boxTipHtml');
+            document.getElementById('btn-add-product').textContent = t('addProduct');
+            document.getElementById('step3-title').textContent = t('step3');
+            document.getElementById('btn-clear-all').textContent = t('clearAll');
+            document.getElementById('th-brand-col').textContent = t('thBrand');
+            document.getElementById('th-product-col').textContent = t('thProduct');
+            document.getElementById('th-boxwt-col').textContent = t('thBoxWt');
+            document.getElementById('th-rawwt-col').textContent = t('thRawWt');
+            document.getElementById('th-cost-col').textContent = t('thTotalCost');
+            document.getElementById('empty-title').textContent = t('emptyTitle');
+            document.getElementById('empty-subtitle').textContent = t('emptySub');
+            document.getElementById('step4-title').textContent = t('step4');
+            document.getElementById('card-raw-wt-lbl').textContent = t('cardRawWt');
+            document.getElementById('card-total-cost-lbl').textContent = t('cardTotalCost');
+            document.getElementById('card-all-prod-sub').textContent = t('cardAllProd');
+            document.getElementById('card-raw-val-lbl').textContent = t('cardRawVal');
+            document.getElementById('card-raw-val-sub').textContent = t('cardRawValSub');
+            document.getElementById('card-est-mar-lbl').textContent = t('cardEstMar');
+            document.getElementById('card-est-val-lbl').textContent = t('cardEstVal');
+            document.getElementById('card-est-val-sub').textContent = t('cardEstValSub');
+            const isMarinated = (batchCategory === 'Taco Beef' || batchCategory === 'Taco Pork');
+            document.getElementById('card-actual-wt-lbl').textContent = isMarinated ? t('cardActualWt') : t('cardActualWtNatural');
+            document.getElementById('btn-reset-actual').textContent = t('reset');
+            document.getElementById('actual-marinated-input').placeholder = t('actualPlaceholder');
+            document.getElementById('comp-wt-diff-lbl').textContent = isMarinated ? t('compWtDiff') : t('compWtDiffNatural');
+            document.getElementById('comp-act-val-lbl').textContent = isMarinated ? t('compActVal') : t('compActValNatural');
+            document.getElementById('comp-val-diff-lbl').textContent = t('compValDiff');
+            document.getElementById('btn-save-wa').textContent = t('saveWaBtn');
+            document.getElementById('wa-ready-lbl').textContent = t('waReady');
+            document.getElementById('btn-copy-wa').textContent = t('copyWa');
+            document.getElementById('modal-saved-title').textContent = t('modalSavedTitle');
+
+            const liveBoxList = parseBoxWeightsList(document.getElementById('product-box-weights').value);
+            document.getElementById('live-box-count-badge').textContent = `${liveBoxList.length} ${liveBoxList.length === 1 ? t('boxSingular') : t('boxPlural')}`;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateClock();
+            setInterval(updateClock, 30000);
+            loadState();
+            applyLanguage();
+            renderAll();
+            lucide.createIcons();
+        });
+
+        function updateClock() {
+            const now = new Date();
+            const locale = currentLang === 'es' ? 'es-ES' : 'en-US';
+            document.getElementById('live-date-display').textContent = now.toLocaleDateString(locale, {
+                month: 'short', day: 'numeric', year: 'numeric'
+            }) + ' • ' + now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function generateDefaultBatchId() {
+            const now = new Date();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const rand = String(Math.floor(100 + Math.random() * 900));
+            return `TM-${mm}${dd}-${rand}`;
+        }
+
+        function loadState() {
+            try {
+                entries = JSON.parse(localStorage.getItem(STORAGE_ENTRIES_KEY)) || [];
+                batchHistory = JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY)) || [];
+                const meta = JSON.parse(localStorage.getItem(STORAGE_META_KEY)) || {};
+
+                currentLang = meta.lang === 'es' ? 'es' : 'en';
+                document.getElementById('batch-id-input').value = meta.batchId || generateDefaultBatchId();
+                document.getElementById('operator-input').value = meta.operator || '';
+                batchCategory = meta.batchCategory || 'Standard';
+                costEntryMode = meta.costEntryMode || 'per_lb';
+                actualMarinatedWeight = (typeof meta.actualMarinatedWeight === 'number' && meta.actualMarinatedWeight > 0)
+                    ? meta.actualMarinatedWeight
+                    : null;
+                document.getElementById('actual-marinated-input').value = actualMarinatedWeight !== null ? actualMarinatedWeight : '';
+
+                entries = entries.map(item => {
+                    const boxWeights = Array.isArray(item.boxWeights) ? item.boxWeights : [];
+                    return {
+                        ...item,
+                        brand: item.brand || '',
+                        boxWeights,
+                        boxes: boxWeights.length > 0 ? boxWeights.length : (item.boxes || 0),
+                        costPerLb: typeof item.costPerLb === 'number'
+                            ? item.costPerLb
+                            : (item.rawWeight > 0 && item.cost > 0 ? parseFloat((item.cost / item.rawWeight).toFixed(4)) : 0)
+                    };
+                });
+            } catch (e) {
+                console.error('Failed to load state:', e);
+            }
+        }
+
+        function saveMeta() {
+            localStorage.setItem(STORAGE_META_KEY, JSON.stringify({
+                lang: currentLang,
+                batchId: document.getElementById('batch-id-input').value.trim(),
+                operator: document.getElementById('operator-input').value.trim(),
+                batchCategory,
+                costEntryMode,
+                actualMarinatedWeight
+            }));
+        }
+
+        function handleActualMarinatedInput() {
+            const val = parseFloat(document.getElementById('actual-marinated-input').value);
+            actualMarinatedWeight = (!isNaN(val) && val > 0) ? val : null;
+            saveMeta();
+            renderSummary();
+        }
+
+        function resetActualMarinated() {
+            actualMarinatedWeight = null;
+            document.getElementById('actual-marinated-input').value = '';
+            saveMeta();
+            renderSummary();
+        }
+
+        function persistEntries() {
+            localStorage.setItem(STORAGE_ENTRIES_KEY, JSON.stringify(entries));
+        }
+
+        function persistHistory() {
+            localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(batchHistory));
+            document.getElementById('history-count-badge').textContent = batchHistory.length;
+        }
+
+        function handleCategoryToggle(selected) {
+            const beefChk = document.getElementById('chk-taco-beef');
+            const porkChk = document.getElementById('chk-taco-pork');
+
+            if (selected === 'Taco Beef') {
+                if (beefChk.checked) {
+                    porkChk.checked = false;
+                    batchCategory = 'Taco Beef';
+                } else {
+                    batchCategory = 'Standard';
+                }
+            } else if (selected === 'Taco Pork') {
+                if (porkChk.checked) {
+                    beefChk.checked = false;
+                    batchCategory = 'Taco Pork';
+                } else {
+                    batchCategory = 'Standard';
+                }
+            }
+
+            entries = entries.map(item => ({
+                ...item,
+                category: batchCategory
+            }));
+
+            persistEntries();
+            saveMeta();
+            renderAll();
+        }
+
+        function syncCategoryUI() {
+            const beefChk = document.getElementById('chk-taco-beef');
+            const porkChk = document.getElementById('chk-taco-pork');
+            const beefLabel = document.getElementById('label-taco-beef');
+            const porkLabel = document.getElementById('label-taco-pork');
+            const costWrapper = document.getElementById('cost-field-wrapper');
+            const addBtnWrapper = document.getElementById('add-btn-wrapper');
+            const costInput = document.getElementById('product-cost');
+            const typePill = document.getElementById('selected-type-pill');
+            const summaryBadge = document.getElementById('summary-category-badge');
+            const step4Title = document.getElementById('step4-title');
+            const cardRawValLbl = document.getElementById('card-raw-val-lbl');
+            const cardEstMarBox = document.getElementById('card-est-mar-box');
+            const cardEstValBox = document.getElementById('card-est-val-box');
+            const cardActualWtBox = document.getElementById('card-actual-wt-box');
+            const cardActualWtLbl = document.getElementById('card-actual-wt-lbl');
+            const compWtDiffLbl = document.getElementById('comp-wt-diff-lbl');
+            const compActValLbl = document.getElementById('comp-act-val-lbl');
+
+            const isBeef = batchCategory === 'Taco Beef';
+            const isPork = batchCategory === 'Taco Pork';
+            const isMarinated = isBeef || isPork;
+
+            beefChk.checked = isBeef;
+            porkChk.checked = isPork;
+
+            beefLabel.className = isBeef
+                ? 'flex items-center gap-3 p-3.5 rounded-xl border-2 border-amber-500 bg-amber-50 cursor-pointer transition select-none'
+                : 'flex items-center gap-3 p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:border-amber-400 cursor-pointer transition select-none';
+
+            porkLabel.className = isPork
+                ? 'flex items-center gap-3 p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 cursor-pointer transition select-none'
+                : 'flex items-center gap-3 p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:border-rose-400 cursor-pointer transition select-none';
+
+            // Cost is always visible and always optional for any product
+            costWrapper.classList.remove('hidden');
+            addBtnWrapper.className = 'sm:col-span-5';
+            costInput.required = false;
+
+            if (isMarinated) {
+                typePill.textContent = formatCategoryLabel(batchCategory);
+                typePill.className = isBeef
+                    ? 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800'
+                    : 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
+                summaryBadge.textContent = formatCategoryLabel(batchCategory);
+                summaryBadge.className = isBeef
+                    ? 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950'
+                    : 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500 text-white';
+                step4Title.textContent = t('step4');
+                cardRawValLbl.textContent = t('cardRawVal');
+                cardEstMarBox.classList.remove('hidden');
+                cardEstValBox.classList.remove('hidden');
+                cardActualWtBox.classList.remove('hidden');
+                cardActualWtBox.className = 'bg-slate-800 rounded-xl p-3.5 border border-sky-500/50 col-span-2 sm:col-span-1 space-y-1.5';
+                cardActualWtLbl.textContent = t('cardActualWt');
+                compWtDiffLbl.textContent = t('compWtDiff');
+                compActValLbl.textContent = t('compActVal');
+            } else {
+                typePill.textContent = t('standardCut');
+                typePill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+                summaryBadge.textContent = t('standard');
+                summaryBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300';
+                step4Title.textContent = t('step4Natural');
+                cardRawValLbl.textContent = t('cardRawValNatural');
+                cardEstMarBox.classList.add('hidden');
+                cardEstValBox.classList.add('hidden');
+                cardActualWtBox.classList.remove('hidden');
+                cardActualWtBox.className = 'bg-slate-800 rounded-xl p-3.5 border border-sky-500/50 col-span-2 sm:col-span-3 space-y-1.5';
+                cardActualWtLbl.textContent = t('cardActualWtNatural');
+                compWtDiffLbl.textContent = t('compWtDiffNatural');
+                compActValLbl.textContent = t('compActValNatural');
+            }
+
+            syncCostModeUI();
+        }
+
+        function toggleCostEntryMode() {
+            costEntryMode = costEntryMode === 'per_lb' ? 'total' : 'per_lb';
+            saveMeta();
+            syncCostModeUI();
+            document.getElementById('product-cost').focus();
+        }
+
+        function syncCostModeUI() {
+            const label = document.getElementById('cost-input-label');
+            const toggleBtn = document.getElementById('cost-mode-toggle');
+            const suffix = document.getElementById('cost-unit-suffix');
+
+            if (costEntryMode === 'per_lb') {
+                label.textContent = t('costPerLbLbl');
+                toggleBtn.textContent = t('switchToTotal');
+                suffix.textContent = '/ lb';
+            } else {
+                label.textContent = t('totalLineCostLbl');
+                toggleBtn.textContent = t('switchToPerLb');
+                suffix.textContent = t('unitTotal');
+            }
+        }
+
+        function parseBoxWeightsList(rawStr) {
+            if (!rawStr || !rawStr.trim()) return [];
+            return rawStr
+                .split(/[\s,;+/]+/)
+                .map(s => parseFloat(s.trim()))
+                .filter(n => !isNaN(n) && n > 0);
+        }
+
+        function handleBoxWeightsInput() {
+            const rawStr = document.getElementById('product-box-weights').value;
+            const list = parseBoxWeightsList(rawStr);
+            const badge = document.getElementById('live-box-count-badge');
+            const weightInput = document.getElementById('product-weight');
+
+            badge.textContent = `${list.length} ${list.length === 1 ? t('boxSingular') : t('boxPlural')}`;
+            if (list.length > 0) {
+                const sum = list.reduce((acc, w) => acc + w, 0);
+                weightInput.value = sum.toFixed(2);
+            }
+        }
+
+        function handleManualWeightChange() {
+            const rawStr = document.getElementById('product-box-weights').value;
+            const list = parseBoxWeightsList(rawStr);
+            const manualWt = parseFloat(document.getElementById('product-weight').value) || 0;
+
+            if (list.length > 0) {
+                const sum = list.reduce((acc, w) => acc + w, 0);
+                if (Math.abs(sum - manualWt) > 0.009) {
+                    document.getElementById('product-box-weights').value = '';
+                    document.getElementById('live-box-count-badge').textContent = `0 ${t('boxPlural')}`;
+                }
+            }
+        }
+
+        function handleFormSubmit(event) {
+            event.preventDefault();
+
+            const brandInput = document.getElementById('product-brand');
+            const nameInput = document.getElementById('product-name');
+            const boxWeightsInput = document.getElementById('product-box-weights');
+            const weightInput = document.getElementById('product-weight');
+            const costInput = document.getElementById('product-cost');
+
+            const brand = brandInput.value.trim();
+            const name = nameInput.value.trim();
+            const boxWeights = parseBoxWeightsList(boxWeightsInput.value);
+            const rawWeight = parseFloat(weightInput.value);
+            const rawCostStr = costInput.value.trim();
+            const enteredCost = rawCostStr === '' ? 0 : parseFloat(rawCostStr);
+
+            if (!brand) {
+                showToast(t('errBrand'), 'error');
+                brandInput.focus();
+                return;
+            }
+
+            if (!name || isNaN(rawWeight) || rawWeight <= 0) {
+                showToast(t('errNameWt'), 'error');
+                if (!name) nameInput.focus();
+                return;
+            }
+
+            if (rawCostStr !== '' && (isNaN(enteredCost) || enteredCost < 0)) {
+                showToast(costEntryMode === 'per_lb' ? t('errCostPerLb') : t('errCostTotal'), 'error');
+                costInput.focus();
+                return;
+            }
+
+            const hasCost = enteredCost > 0;
+            const costPerLb = hasCost
+                ? (costEntryMode === 'per_lb' ? enteredCost : (enteredCost / rawWeight))
+                : 0;
+            const totalLineCost = hasCost
+                ? (costEntryMode === 'per_lb' ? (enteredCost * rawWeight) : enteredCost)
+                : 0;
+
+            entries.push({
+                id: 'cut_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                brand,
+                name,
+                category: batchCategory,
+                boxWeights,
+                boxes: boxWeights.length,
+                rawWeight,
+                costPerLb,
+                cost: totalLineCost
+            });
+
+            persistEntries();
+
+            brandInput.value = '';
+            nameInput.value = '';
+            boxWeightsInput.value = '';
+            document.getElementById('live-box-count-badge').textContent = `0 ${t('boxPlural')}`;
+            weightInput.value = '';
+            costInput.value = '';
+            renderAll();
+            brandInput.focus();
+            showToast(`${t('toastAdded')} ${brand} - ${name} (${rawWeight.toFixed(2)} lbs)`, 'success');
+        }
+
+        function updateInlineField(id, field, rawValue) {
+            const idx = entries.findIndex(item => item.id === id);
+            if (idx === -1) return;
+            const tr = document.querySelector(`tr[data-row-id="${id}"]`);
+
+            const syncLineCostFromRate = () => {
+                if ((entries[idx].costPerLb || 0) > 0 && (entries[idx].rawWeight || 0) > 0) {
+                    entries[idx].cost = parseFloat((entries[idx].costPerLb * entries[idx].rawWeight).toFixed(2));
+                    if (tr) {
+                        const costInput = tr.querySelector('.inline-cost-input');
+                        if (costInput) costInput.value = entries[idx].cost.toFixed(2);
+                    }
+                }
+            };
+
+            if (field === 'brand') {
+                entries[idx].brand = rawValue;
+            } else if (field === 'name') {
+                entries[idx].name = rawValue;
+            } else if (field === 'boxWeights') {
+                const list = parseBoxWeightsList(rawValue);
+                entries[idx].boxWeights = list;
+                entries[idx].boxes = list.length;
+                if (tr) {
+                    const countLabel = tr.querySelector('.inline-box-count');
+                    if (countLabel) countLabel.textContent = list.length > 0 ? `${list.length} ${list.length === 1 ? t('boxSingular') : t('boxPlural')}` : '';
+                }
+                if (list.length > 0) {
+                    entries[idx].rawWeight = parseFloat(list.reduce((a, b) => a + b, 0).toFixed(2));
+                    if (tr) {
+                        const rawInput = tr.querySelector('.inline-raw-input');
+                        if (rawInput) rawInput.value = entries[idx].rawWeight;
+                    }
+                    syncLineCostFromRate();
+                }
+            } else if (field === 'rawWeight') {
+                const parsed = parseFloat(rawValue);
+                entries[idx].rawWeight = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+                entries[idx].boxWeights = [];
+                entries[idx].boxes = 0;
+                if (tr) {
+                    const boxListInput = tr.querySelector('.inline-boxlist-input');
+                    const countLabel = tr.querySelector('.inline-box-count');
+                    if (boxListInput) boxListInput.value = '';
+                    if (countLabel) countLabel.textContent = '';
+                }
+                syncLineCostFromRate();
+            } else if (field === 'costPerLb') {
+                const parsed = parseFloat(rawValue);
+                entries[idx].costPerLb = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+                entries[idx].cost = parseFloat((entries[idx].costPerLb * (entries[idx].rawWeight || 0)).toFixed(2));
+                if (tr) {
+                    const costInput = tr.querySelector('.inline-cost-input');
+                    if (costInput) costInput.value = entries[idx].cost > 0 ? entries[idx].cost.toFixed(2) : '';
+                }
+            } else if (field === 'cost') {
+                const parsed = parseFloat(rawValue);
+                entries[idx].cost = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+                entries[idx].costPerLb = (entries[idx].rawWeight || 0) > 0
+                    ? parseFloat((entries[idx].cost / entries[idx].rawWeight).toFixed(4))
+                    : 0;
+                if (tr) {
+                    const rateInput = tr.querySelector('.inline-rate-input');
+                    if (rateInput) rateInput.value = entries[idx].costPerLb > 0 ? entries[idx].costPerLb.toFixed(2) : '';
+                }
+            }
+
+            persistEntries();
+            renderSummary();
+        }
+
+        function deleteEntry(id) {
+            entries = entries.filter(item => item.id !== id);
+            persistEntries();
+            renderAll();
+        }
+
+        function clearCurrentBatch() {
+            if (entries.length === 0) return;
+            entries = [];
+            actualMarinatedWeight = null;
+            lastSavedRecord = null;
+            document.getElementById('actual-marinated-input').value = '';
+            saveMeta();
+            persistEntries();
+            document.getElementById('whatsapp-output-card').classList.add('hidden');
+            renderAll();
+            showToast(t('toastCleared'), 'info');
+        }
+
+        function startNewBatch() {
+            entries = [];
+            batchCategory = 'Standard';
+            actualMarinatedWeight = null;
+            lastSavedRecord = null;
+            document.getElementById('actual-marinated-input').value = '';
+            persistEntries();
+            document.getElementById('batch-id-input').value = generateDefaultBatchId();
+            document.getElementById('whatsapp-output-card').classList.add('hidden');
+            saveMeta();
+            renderAll();
+            showToast(t('toastNewBatch'), 'info');
+        }
+
+        function renderAll() {
+            syncCategoryUI();
+            renderTable();
+            renderSummary();
+            document.getElementById('history-count-badge').textContent = batchHistory.length;
+            lucide.createIcons();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('entries-tbody');
+            const emptyState = document.getElementById('empty-state');
+
+            document.getElementById('item-count-text').textContent = entries.length;
+            tbody.innerHTML = '';
+
+            if (entries.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            entries.forEach(item => {
+                const boxList = Array.isArray(item.boxWeights) ? item.boxWeights : [];
+                const boxListText = boxList.join(', ');
+                const tr = document.createElement('tr');
+                tr.dataset.rowId = item.id;
+                tr.className = 'hover:bg-slate-50';
+                tr.innerHTML = `
+                    <td class="py-2 pl-4 pr-2">
+                        <input type="text" list="brand-suggestions" value="${escapeHtml(item.brand || '')}" placeholder="${escapeHtml(t('thBrand'))}"
+                            oninput="updateInlineField('${item.id}', 'brand', this.value)"
+                            class="w-full min-w-[110px] px-2 py-1 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 focus:border-blue-600 rounded-lg font-semibold text-slate-800 text-sm focus:outline-none">
+                    </td>
+                    <td class="py-2 px-2">
+                        <input type="text" value="${escapeHtml(item.name)}" placeholder="${escapeHtml(t('thProduct'))}"
+                            oninput="updateInlineField('${item.id}', 'name', this.value)"
+                            class="w-full min-w-[120px] px-2 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-600 rounded-lg font-semibold text-slate-900 text-sm focus:outline-none">
+                    </td>
+                    <td class="py-2 px-2">
+                        <input type="text" value="${escapeHtml(boxListText)}" placeholder="—"
+                            oninput="updateInlineField('${item.id}', 'boxWeights', this.value)"
+                            class="inline-boxlist-input w-36 px-2 py-1 bg-slate-50 focus:bg-white border border-slate-200 focus:border-blue-600 rounded-lg font-mono text-xs focus:outline-none">
+                        <span class="inline-box-count block text-[10px] font-mono text-blue-600 font-semibold mt-0.5 pl-1">${boxList.length > 0 ? `${boxList.length} ${boxList.length === 1 ? t('boxSingular') : t('boxPlural')}` : ''}</span>
+                    </td>
+                    <td class="py-2 px-2 text-right">
+                        <input type="number" step="0.01" min="0" value="${item.rawWeight > 0 ? item.rawWeight : ''}" placeholder="0.00"
+                            oninput="updateInlineField('${item.id}', 'rawWeight', this.value)"
+                            class="inline-raw-input w-22 px-2 py-1 text-right bg-slate-50 focus:bg-white border border-slate-200 focus:border-blue-600 rounded-lg font-mono font-bold text-slate-800 text-sm focus:outline-none">
+                    </td>
+                    <td class="py-2 px-2 text-right">
+                        <input type="number" step="0.01" min="0" value="${(item.costPerLb || 0) > 0 ? Number(item.costPerLb).toFixed(2) : ''}" placeholder="0.00"
+                            oninput="updateInlineField('${item.id}', 'costPerLb', this.value)"
+                            class="inline-rate-input w-20 px-2 py-1 text-right bg-slate-50 focus:bg-white border border-slate-200 focus:border-blue-600 rounded-lg font-mono text-sm focus:outline-none">
+                    </td>
+                    <td class="py-2 px-2 text-right">
+                        <input type="number" step="0.01" min="0" value="${item.cost > 0 ? Number(item.cost).toFixed(2) : ''}" placeholder="0.00"
+                            oninput="updateInlineField('${item.id}', 'cost', this.value)"
+                            class="inline-cost-input w-24 px-2 py-1 text-right bg-blue-50/50 focus:bg-white border border-blue-200 focus:border-blue-600 rounded-lg font-mono font-bold text-slate-900 text-sm focus:outline-none">
+                    </td>
+                    <td class="py-2 pl-1 pr-3 text-right">
+                        <button type="button" onclick="deleteEntry('${item.id}')" class="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function computeTotals(itemList, category = batchCategory) {
+            let totalRaw = 0;
+            let totalCost = 0;
+            let totalBoxes = 0;
+
+            itemList.forEach(item => {
+                const raw = parseFloat(item.rawWeight) || 0;
+                const cost = parseFloat(item.cost) || 0;
+                const boxCount = Array.isArray(item.boxWeights) && item.boxWeights.length > 0
+                    ? item.boxWeights.length
+                    : (parseInt(item.boxes, 10) || 0);
+                totalRaw += raw;
+                totalCost += cost;
+                totalBoxes += boxCount;
+            });
+
+            const isMarinated = (category === 'Taco Beef' || category === 'Taco Pork');
+            const factor = isMarinated ? MARINADE_FACTOR : 1;
+            const totalMarinated = totalRaw * factor;
+            const marinadeGain = totalMarinated - totalRaw;
+            const rawValuePerLb = totalRaw > 0 ? (totalCost / totalRaw) : 0;
+            const valuePerLb = totalMarinated > 0 ? (totalCost / totalMarinated) : 0;
+
+            const hasActual = typeof actualMarinatedWeight === 'number' && actualMarinatedWeight > 0;
+            const weightDiff = hasActual ? (actualMarinatedWeight - totalMarinated) : 0;
+            const actualGainPct = (hasActual && totalRaw > 0) ? (((actualMarinatedWeight - totalRaw) / totalRaw) * 100) : 0;
+            const actualYieldPct = (hasActual && totalRaw > 0) ? ((actualMarinatedWeight / totalRaw) * 100) : 0;
+            const actualValuePerLb = (hasActual && actualMarinatedWeight > 0) ? (totalCost / actualMarinatedWeight) : 0;
+            const valueDiffVsBefore = hasActual ? (actualValuePerLb - rawValuePerLb) : 0;
+            const valueDiffVsEst = hasActual ? (actualValuePerLb - valuePerLb) : 0;
+
+            return {
+                isMarinated,
+                totalRaw,
+                totalMarinated,
+                marinadeGain,
+                totalCost,
+                rawValuePerLb,
+                valuePerLb,
+                totalBoxes,
+                actualMarinatedWeight: hasActual ? actualMarinatedWeight : null,
+                weightDiff,
+                actualGainPct,
+                actualYieldPct,
+                actualValuePerLb,
+                valueDiffVsBefore,
+                valueDiffVsEst
+            };
+        }
+
+        function renderSummary() {
+            const totals = computeTotals(entries, batchCategory);
+            document.getElementById('stat-raw-weight').textContent = `${totals.totalRaw.toFixed(2)} lbs`;
+            document.getElementById('stat-total-boxes').textContent = `${totals.totalBoxes} ${totals.totalBoxes === 1 ? t('boxSingular') : t('boxPlural')}`;
+            document.getElementById('stat-marinated-weight').textContent = `${totals.totalMarinated.toFixed(2)} lbs`;
+            document.getElementById('stat-marinade-gain').textContent = `+${totals.marinadeGain.toFixed(2)} lbs ${t('marinadeSuffix')}`;
+            document.getElementById('stat-total-cost').textContent = `$${totals.totalCost.toFixed(2)}`;
+            document.getElementById('stat-raw-value-per-lb').textContent = `$${totals.rawValuePerLb.toFixed(2)} / lb`;
+            document.getElementById('stat-value-per-lb').textContent = `$${totals.valuePerLb.toFixed(2)} / lb`;
+
+            const diffReadout = document.getElementById('actual-diff-readout');
+            const banner = document.getElementById('actual-comparison-banner');
+
+            if (totals.actualMarinatedWeight !== null) {
+                const sign = totals.weightDiff >= 0 ? '+' : '';
+                const pctDisplay = totals.isMarinated
+                    ? `${totals.actualGainPct.toFixed(1)}% ${t('yieldWord')}`
+                    : `${totals.actualYieldPct.toFixed(1)}% ${t('yieldWord')}`;
+                diffReadout.innerHTML = `<span class="${totals.weightDiff >= 0 ? 'text-emerald-400' : 'text-amber-400'} font-bold">${sign}${totals.weightDiff.toFixed(2)} lbs</span> (${pctDisplay})`;
+
+                banner.classList.remove('hidden');
+                const compWt = document.getElementById('comp-weight-diff');
+                compWt.textContent = totals.isMarinated
+                    ? `${sign}${totals.weightDiff.toFixed(2)} lbs (${totals.actualGainPct.toFixed(1)}% vs 25%)`
+                    : `${sign}${totals.weightDiff.toFixed(2)} lbs (${totals.actualYieldPct.toFixed(1)}% ${t('yieldWord')})`;
+                compWt.className = `font-mono font-extrabold text-sm ${totals.weightDiff >= 0 ? 'text-emerald-400' : 'text-amber-400'}`;
+
+                document.getElementById('comp-actual-val-lb').textContent = `$${totals.actualValuePerLb.toFixed(2)} / lb`;
+
+                const vSign = totals.valueDiffVsBefore >= 0 ? '+' : '-';
+                document.getElementById('comp-val-diff').textContent = `${vSign}$${Math.abs(totals.valueDiffVsBefore).toFixed(2)} / lb ${t('vsRaw')}`;
+            } else {
+                diffReadout.textContent = totals.isMarinated ? t('diffVs25Empty') : t('diffVsRawEmpty');
+                banner.classList.add('hidden');
+            }
+        }
+
+        function buildWhatsAppMessage(record) {
+            const isMarinated = (record.category === 'Taco Beef' || record.category === 'Taco Pork');
+            const lines = [];
+            lines.push(`*${t('waHeader')} - ${formatCategoryLabel(record.category).toUpperCase()}*`);
+            lines.push(`${t('waBatch')}: *${record.batchId}*`);
+            lines.push(`${t('waDate')}: ${record.dateStr}`);
+            if (record.operator) lines.push(`${t('waOperator')}: ${record.operator}`);
+            lines.push(`------------------------`);
+
+            record.items.forEach(item => {
+                const boxList = Array.isArray(item.boxWeights) ? item.boxWeights : [];
+                const brandPart = item.brand ? `[${item.brand}] ` : '';
+                const boxPart = boxList.length > 0
+                    ? ` (${boxList.length} ${boxList.length === 1 ? t('boxSingular') : t('boxPlural')}: ${boxList.map(w => w.toFixed(2)).join(', ')} lbs)`
+                    : '';
+                const costPart = item.cost > 0 ? ` - $${item.cost.toFixed(2)}` : '';
+                lines.push(`• ${brandPart}${item.name}${boxPart}: *${item.rawWeight.toFixed(2)} lbs*${costPart}`);
+            });
+
+            const rawValLb = typeof record.rawValuePerLb === 'number'
+                ? record.rawValuePerLb
+                : (record.totalRaw > 0 ? record.totalCost / record.totalRaw : 0);
+
+            lines.push(`------------------------`);
+            lines.push(`${t('waTotalRaw')}: *${record.totalRaw.toFixed(2)} lbs*`);
+            if (record.totalCost > 0) {
+                lines.push(`${t('waTotalCost')}: *$${record.totalCost.toFixed(2)}*`);
+                lines.push(`${isMarinated ? t('waRawValBefore') : t('waNaturalVal')}: *$${rawValLb.toFixed(2)} / lb*`);
+            }
+
+            if (isMarinated) {
+                lines.push(`${t('waEstTotal25')}: *${record.totalMarinated.toFixed(2)} lbs*`);
+                if (record.totalCost > 0) {
+                    lines.push(`${t('waEstVal25')}: *$${record.valuePerLb.toFixed(2)} / lb*`);
+                }
+
+                if (typeof record.actualMarinatedWeight === 'number' && record.actualMarinatedWeight > 0) {
+                    const diff = record.actualMarinatedWeight - record.totalMarinated;
+                    const sign = diff >= 0 ? '+' : '';
+                    const yieldPct = record.totalRaw > 0 ? (((record.actualMarinatedWeight - record.totalRaw) / record.totalRaw) * 100) : 0;
+                    const actualValLb = record.actualMarinatedWeight > 0 ? (record.totalCost / record.actualMarinatedWeight) : 0;
+                    lines.push(`------------------------`);
+                    lines.push(`${t('waActualWtAfter')}: *${record.actualMarinatedWeight.toFixed(2)} lbs* (${yieldPct.toFixed(1)}% ${t('waGain')})`);
+                    lines.push(`${t('waDiffVs25')}: *${sign}${diff.toFixed(2)} lbs*`);
+                    if (record.totalCost > 0) {
+                        lines.push(`${t('waActualVal')}: *$${actualValLb.toFixed(2)} / lb*`);
+                    }
+                }
+            } else if (typeof record.actualMarinatedWeight === 'number' && record.actualMarinatedWeight > 0) {
+                const diff = record.actualMarinatedWeight - record.totalRaw;
+                const sign = diff >= 0 ? '+' : '';
+                const yieldPct = record.totalRaw > 0 ? ((record.actualMarinatedWeight / record.totalRaw) * 100) : 0;
+                const actualValLb = record.actualMarinatedWeight > 0 ? (record.totalCost / record.actualMarinatedWeight) : 0;
+                lines.push(`------------------------`);
+                lines.push(`${t('waActualWtNatural')}: *${record.actualMarinatedWeight.toFixed(2)} lbs* (${yieldPct.toFixed(1)}% ${t('waYield')})`);
+                lines.push(`${t('waCuttingDiff')}: *${sign}${diff.toFixed(2)} lbs*`);
+                if (record.totalCost > 0) {
+                    lines.push(`${t('waActualVal')}: *$${actualValLb.toFixed(2)} / lb*`);
+                }
+            }
+
+            return lines.join('\n');
+        }
+
+        function clearOperatorError() {
+            const opInput = document.getElementById('operator-input');
+            opInput.classList.remove('border-red-500', 'ring-2', 'ring-red-500', 'bg-red-50');
+        }
+
+        function saveAndGenerateWhatsApp() {
+            const operatorInput = document.getElementById('operator-input');
+            const operator = operatorInput.value.trim();
+
+            if (!operator) {
+                operatorInput.classList.add('border-red-500', 'ring-2', 'ring-red-500', 'bg-red-50');
+                operatorInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                operatorInput.focus();
+                showToast(t('errOperator'), 'error');
+                return;
+            }
+
+            if (entries.length === 0) {
+                document.getElementById('product-brand').focus();
+                showToast(t('errNoProducts'), 'error');
+                return;
+            }
+
+            const hasIncompleteProduct = entries.some(it => !(it.brand && it.brand.trim()) || !(it.name && it.name.trim()) || (parseFloat(it.rawWeight) || 0) <= 0);
+            if (hasIncompleteProduct) {
+                showToast(t('errIncompleteRow'), 'error');
+                return;
+            }
+
+            const batchId = document.getElementById('batch-id-input').value.trim() || generateDefaultBatchId();
+            const totals = computeTotals(entries);
+            const now = new Date();
+            const locale = currentLang === 'es' ? 'es-ES' : 'en-US';
+            const dateStr = now.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' }) +
+                ' ' + now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+
+            const record = {
+                id: 'batch_' + Date.now(),
+                batchId,
+                operator,
+                category: batchCategory,
+                dateStr,
+                items: JSON.parse(JSON.stringify(entries)),
+                ...totals
+            };
+
+            lastSavedRecord = record;
+            batchHistory.unshift(record);
+            persistHistory();
+
+            const waText = buildWhatsAppMessage(record);
+            const waCard = document.getElementById('whatsapp-output-card');
+            const waBox = document.getElementById('whatsapp-text-box');
+            waBox.value = waText;
+            waCard.classList.remove('hidden');
+            waCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            copyWhatsAppText('whatsapp-text-box');
+            showToast(t('toastSavedWa').replace('{id}', batchId), 'success');
+        }
+
+        function copyWhatsAppText(textareaId) {
+            const box = document.getElementById(textareaId);
+            if (!box) return;
+            box.focus();
+            box.select();
+            box.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast(t('toastCopied'), 'success');
+            } catch (err) {
+                showToast(t('toastCopyManual'), 'error');
+            }
+        }
+
+        function openHistoryModal() {
+            renderHistoryList();
+            document.getElementById('history-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('history-modal').classList.add('hidden');
+        }
+
+        function renderHistoryList() {
+            const container = document.getElementById('history-list-container');
+            if (batchHistory.length === 0) {
+                container.innerHTML = `<div class="py-10 text-center text-sm text-slate-500">${escapeHtml(t('noSavedBatches'))}</div>`;
+                return;
+            }
+
+            container.innerHTML = batchHistory.map((batch, index) => {
+                const waText = buildWhatsAppMessage(batch);
+                const boxId = `hist-wa-${index}`;
+                return `
+                    <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5 shadow-xs">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <span class="font-mono font-extrabold text-sm text-slate-900">${escapeHtml(batch.batchId)}</span>
+                                <span class="ml-2 text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHtml(formatCategoryLabel(batch.category))}</span>
+                                <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(batch.dateStr)}</p>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="copyWhatsAppText('${boxId}')"
+                                    class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 cursor-pointer">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    <span>${escapeHtml(t('copyWa'))}</span>
+                                </button>
+                                <button type="button" onclick="loadHistoryBatch(${index})"
+                                    class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+                                    ${escapeHtml(t('loadBtn'))}
+                                </button>
+                            </div>
+                        </div>
+                        <textarea id="${boxId}" rows="6" readonly
+                            class="w-full bg-slate-50 text-slate-800 font-mono text-[11px] p-2.5 rounded-lg border border-slate-200 focus:outline-none">${escapeHtml(waText)}</textarea>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadHistoryBatch(index) {
+            const batch = batchHistory[index];
+            if (!batch) return;
+            batchCategory = batch.category || 'Standard';
+            document.getElementById('batch-id-input').value = batch.batchId;
+            document.getElementById('operator-input').value = batch.operator || '';
+            actualMarinatedWeight = (typeof batch.actualMarinatedWeight === 'number' && batch.actualMarinatedWeight > 0)
+                ? batch.actualMarinatedWeight
+                : null;
+            document.getElementById('actual-marinated-input').value = actualMarinatedWeight !== null ? actualMarinatedWeight : '';
+            entries = (batch.items || []).map(it => {
+                const boxWeights = Array.isArray(it.boxWeights) ? it.boxWeights : [];
+                return {
+                    id: 'cut_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    brand: it.brand || '',
+                    name: it.name,
+                    category: batchCategory,
+                    boxWeights,
+                    boxes: boxWeights.length > 0 ? boxWeights.length : (it.boxes || 0),
+                    rawWeight: it.rawWeight,
+                    costPerLb: it.costPerLb || (it.rawWeight > 0 && it.cost > 0 ? parseFloat((it.cost / it.rawWeight).toFixed(4)) : 0),
+                    cost: it.cost || 0
+                };
+            });
+
+            saveMeta();
+            persistEntries();
+            renderAll();
+            closeHistoryModal();
+            showToast(`${t('toastLoaded')} ${batch.batchId}`, 'info');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'success' ? 'bg-slate-900 border-emerald-500 text-white'
+                : type === 'error' ? 'bg-red-950 border-red-500 text-white'
+                : 'bg-slate-900 border-slate-700 text-white';
+            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border-l-4 shadow-xl text-xs font-semibold ${bg}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
+```
