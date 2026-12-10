@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -161,7 +160,7 @@
                     </div>
 
                     <!-- Product Name -->
-                    <div class="sm:col-span-3">
+                    <div class="sm:col-span-4">
                         <label for="product-name" id="lbl-product-name" class="block text-xs font-semibold text-slate-600 mb-1">Product Name *</label>
                         <input type="text" id="product-name" required autocomplete="off" list="product-suggestions"
                             placeholder="e.g., Chuck Roll, Pork Butt"
@@ -175,26 +174,33 @@
                         </datalist>
                     </div>
 
-                    <!-- Individual Box Weights (Optional) -->
-                    <div class="sm:col-span-4">
-                        <div class="flex items-center justify-between mb-1">
-                            <label for="product-box-weights" id="lbl-each-box-wt" class="block text-xs font-semibold text-slate-600">Each Box Weight (lbs)</label>
-                            <span id="live-box-count-badge" class="text-[11px] font-mono font-bold text-blue-600">0 boxes</span>
-                        </div>
-                        <input type="text" id="product-box-weights" oninput="handleBoxWeightsInput()"
-                            placeholder="e.g., 62.5, 64.0, 61.8"
+                    <!-- Number of Boxes (Auto-generates individual box weight inputs) -->
+                    <div class="sm:col-span-2">
+                        <label for="product-box-count" id="lbl-box-count" class="block text-xs font-semibold text-slate-600 mb-1"># of Boxes</label>
+                        <input type="number" id="product-box-count" min="0" max="100" step="1" oninput="handleBoxCountChange()"
+                            placeholder="0"
                             class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
                     </div>
 
                     <!-- Raw Weight -->
-                    <div class="sm:col-span-2">
-                        <label for="product-weight" id="lbl-total-raw-wt" class="block text-xs font-semibold text-slate-600 mb-1">Total Raw Wt *</label>
+                    <div class="sm:col-span-3">
+                        <label for="product-weight" id="lbl-total-raw-wt" class="block text-xs font-semibold text-slate-600 mb-1">Total Raw Wt (lbs) *</label>
                         <input type="number" id="product-weight" step="0.01" min="0.01" required oninput="handleManualWeightChange()"
                             placeholder="0.00"
                             class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
                     </div>
                 </div>
-                <p id="lbl-box-tip" class="text-[11px] text-slate-400">Tip: Type each box weight separated by spaces or commas (e.g., <span class="font-mono text-slate-600">64.2 65.5 63.1</span>) to auto-count boxes and sum total weight, or enter Total Raw Wt directly.</p>
+
+                <!-- Auto-Populated Individual Box Weight Inputs -->
+                <div id="individual-boxes-container" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span id="lbl-individual-boxes-title" class="text-xs font-bold text-slate-700">Enter Weight for Each Box (lbs) *</span>
+                        <span id="live-box-count-badge" class="text-[11px] font-mono font-bold text-blue-600">0 boxes</span>
+                    </div>
+                    <div id="individual-boxes-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2"></div>
+                </div>
+
+                <p id="lbl-box-tip" class="text-[11px] text-slate-400">Tip: Enter how many boxes in <span class="font-semibold text-slate-600"># of Boxes</span> to auto-generate individual weight boxes, or leave at 0 to enter Total Raw Wt directly.</p>
 
                 <!-- Conditional Cost Row + Add Button -->
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end pt-1">
@@ -399,10 +405,12 @@
                 brandPlaceholder: 'Select or type brand',
                 productLbl: 'Product Name *',
                 productPlaceholder: 'e.g., Chuck Roll, Pork Butt',
-                eachBoxLbl: 'Each Box Weight (lbs)',
-                eachBoxPlaceholder: 'e.g., 62.5, 64.0, 61.8',
-                totalRawWtLbl: 'Total Raw Wt *',
-                boxTipHtml: 'Tip: Type each box weight separated by spaces or commas (e.g., <span class="font-mono text-slate-600">64.2 65.5 63.1</span>) to auto-count boxes and sum total weight, or enter Total Raw Wt directly.',
+                boxCountLbl: '# of Boxes',
+                individualBoxesTitle: 'Enter Weight for Each Box (lbs) *',
+                boxLabelPrefix: 'Box',
+                totalRawWtLbl: 'Total Raw Wt (lbs) *',
+                boxTipHtml: 'Tip: Enter how many boxes in <span class="font-semibold text-slate-600"># of Boxes</span> to auto-generate individual weight boxes, or leave at 0 to enter Total Raw Wt directly.',
+                errMissingBoxWeights: 'Please enter a valid weight for every box.',
                 costPerLbLbl: 'Cost per lb ($/lb) (Optional)',
                 switchToTotal: 'Switch to Total $',
                 totalLineCostLbl: 'Total Line Cost ($) (Optional)',
@@ -504,10 +512,12 @@
                 brandPlaceholder: 'Seleccione o escriba marca',
                 productLbl: 'Nombre del Producto *',
                 productPlaceholder: 'ej., Diezmillo, Espaldilla',
-                eachBoxLbl: 'Peso de Cada Caja (lbs)',
-                eachBoxPlaceholder: 'ej., 62.5, 64.0, 61.8',
-                totalRawWtLbl: 'Peso Crudo *',
-                boxTipHtml: 'Tip: Escriba el peso de cada caja separado por espacios o comas (ej., <span class="font-mono text-slate-600">64.2 65.5 63.1</span>) para contar cajas y sumar peso, o ingrese Peso Crudo directo.',
+                boxCountLbl: '# de Cajas',
+                individualBoxesTitle: 'Ingrese el Peso de Cada Caja (lbs) *',
+                boxLabelPrefix: 'Caja',
+                totalRawWtLbl: 'Peso Crudo Total (lbs) *',
+                boxTipHtml: 'Tip: Ingrese cuántas cajas en <span class="font-semibold text-slate-600"># de Cajas</span> para generar cada caja individual, o deje en 0 para ingresar Peso Crudo directo.',
+                errMissingBoxWeights: 'Ingrese un peso válido para cada caja.',
                 costPerLbLbl: 'Costo por lb ($/lb) (Opcional)',
                 switchToTotal: 'Cambiar a Total $',
                 totalLineCostLbl: 'Costo Total Línea ($) (Opcional)',
@@ -602,6 +612,362 @@
             return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
         }
 
+        function generateDefaultBatchId() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const rand = Math.floor(1000 + Math.random() * 9000);
+            return `${yyyy}${mm}${dd}-${rand}`;
+        }
+
+        function updateLiveDateDisplay() {
+            const el = document.getElementById('live-date-display');
+            if (!el) return;
+            const locale = currentLang === 'es' ? 'es-ES' : 'en-US';
+            el.textContent = new Date().toLocaleDateString(locale, {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+        }
+
+        function saveMeta() {
+            const meta = {
+                batchId: document.getElementById('batch-id-input').value.trim(),
+                operator: document.getElementById('operator-input').value.trim(),
+                category: batchCategory,
+                lang: currentLang
+            };
+            localStorage.setItem(STORAGE_META_KEY, JSON.stringify(meta));
+        }
+
+        function persistEntries() {
+            localStorage.setItem(STORAGE_ENTRIES_KEY, JSON.stringify(entries));
+        }
+
+        function persistHistory() {
+            localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(batchHistory));
+            document.getElementById('history-count-badge').textContent = batchHistory.length;
+        }
+
+        function startNewBatch() {
+            entries = [];
+            batchCategory = 'Standard';
+            actualMarinatedWeight = null;
+            lastSavedRecord = null;
+            document.getElementById('batch-id-input').value = generateDefaultBatchId();
+            document.getElementById('actual-marinated-input').value = '';
+            document.getElementById('whatsapp-output-card').classList.add('hidden');
+            saveMeta();
+            persistEntries();
+            renderAll();
+            showToast(t('toastNewBatch'), 'info');
+        }
+
+        function clearCurrentBatch() {
+            entries = [];
+            persistEntries();
+            renderAll();
+            showToast(t('toastCleared'), 'info');
+        }
+
+        function handleCategoryToggle(selectedType) {
+            const beefChk = document.getElementById('chk-taco-beef');
+            const porkChk = document.getElementById('chk-taco-pork');
+
+            if (selectedType === 'Taco Beef') {
+                if (beefChk.checked) {
+                    porkChk.checked = false;
+                    batchCategory = 'Taco Beef';
+                } else {
+                    batchCategory = 'Standard';
+                }
+            } else if (selectedType === 'Taco Pork') {
+                if (porkChk.checked) {
+                    beefChk.checked = false;
+                    batchCategory = 'Taco Pork';
+                } else {
+                    batchCategory = 'Standard';
+                }
+            }
+
+            entries.forEach(item => item.category = batchCategory);
+            persistEntries();
+            saveMeta();
+            renderAll();
+        }
+
+        function toggleCostEntryMode() {
+            costEntryMode = costEntryMode === 'per_lb' ? 'total' : 'per_lb';
+            updateCostModeUI();
+        }
+
+        function updateCostModeUI() {
+            const lbl = document.getElementById('cost-input-label');
+            const toggleBtn = document.getElementById('cost-mode-toggle');
+            const suffix = document.getElementById('cost-unit-suffix');
+            if (costEntryMode === 'per_lb') {
+                lbl.textContent = t('costPerLbLbl');
+                toggleBtn.textContent = t('switchToTotal');
+                suffix.textContent = '/ lb';
+            } else {
+                lbl.textContent = t('totalLineCostLbl');
+                toggleBtn.textContent = t('switchToPerLb');
+                suffix.textContent = t('unitTotal');
+            }
+        }
+
+        function handleActualMarinatedInput() {
+            const rawVal = document.getElementById('actual-marinated-input').value.trim();
+            const parsed = parseFloat(rawVal);
+            actualMarinatedWeight = (!isNaN(parsed) && parsed > 0) ? parsed : null;
+            renderSummary();
+        }
+
+        function resetActualMarinated() {
+            actualMarinatedWeight = null;
+            document.getElementById('actual-marinated-input').value = '';
+            renderSummary();
+        }
+
+        function computeTotals(items, categoryOverride = batchCategory) {
+            const isMarinated = (categoryOverride === 'Taco Beef' || categoryOverride === 'Taco Pork');
+            let totalRaw = 0;
+            let totalCost = 0;
+            let totalBoxes = 0;
+
+            items.forEach(item => {
+                totalRaw += parseFloat(item.rawWeight) || 0;
+                totalCost += parseFloat(item.cost) || 0;
+                const boxCount = Array.isArray(item.boxWeights) && item.boxWeights.length > 0
+                    ? item.boxWeights.length
+                    : (parseInt(item.boxes, 10) || 0);
+                totalBoxes += boxCount;
+            });
+
+            const totalMarinated = isMarinated ? totalRaw * MARINADE_FACTOR : totalRaw;
+            const marinadeGain = isMarinated ? totalMarinated - totalRaw : 0;
+            const rawValuePerLb = totalRaw > 0 ? totalCost / totalRaw : 0;
+            const valuePerLb = totalMarinated > 0 ? totalCost / totalMarinated : 0;
+
+            let weightDiff = 0;
+            let actualGainPct = 0;
+            let actualYieldPct = 0;
+            let actualValuePerLb = 0;
+            let valueDiffVsBefore = 0;
+
+            if (actualMarinatedWeight !== null && actualMarinatedWeight > 0) {
+                weightDiff = isMarinated
+                    ? (actualMarinatedWeight - totalMarinated)
+                    : (actualMarinatedWeight - totalRaw);
+                actualGainPct = totalRaw > 0 ? ((actualMarinatedWeight - totalRaw) / totalRaw) * 100 : 0;
+                actualYieldPct = totalRaw > 0 ? (actualMarinatedWeight / totalRaw) * 100 : 0;
+                actualValuePerLb = totalCost / actualMarinatedWeight;
+                valueDiffVsBefore = actualValuePerLb - rawValuePerLb;
+            }
+
+            return {
+                isMarinated,
+                totalRaw,
+                totalBoxes,
+                totalCost,
+                rawValuePerLb,
+                totalMarinated,
+                marinadeGain,
+                valuePerLb,
+                actualMarinatedWeight,
+                weightDiff,
+                actualGainPct,
+                actualYieldPct,
+                actualValuePerLb,
+                valueDiffVsBefore
+            };
+        }
+
+        function updateInlineEntry(id, field, value) {
+            const item = entries.find(e => e.id === id);
+            if (!item) return;
+
+            if (field === 'brand') {
+                item.brand = value.trim();
+            } else if (field === 'name') {
+                item.name = value.trim();
+            } else if (field === 'boxWeights') {
+                const weights = parseBoxWeightsList(value);
+                item.boxWeights = weights;
+                item.boxes = weights.length;
+                if (weights.length > 0) {
+                    item.rawWeight = parseFloat(weights.reduce((s, w) => s + w, 0).toFixed(2));
+                    if (item.costPerLb > 0) {
+                        item.cost = parseFloat((item.costPerLb * item.rawWeight).toFixed(2));
+                    }
+                }
+            } else if (field === 'rawWeight') {
+                const w = parseFloat(value);
+                item.rawWeight = !isNaN(w) && w > 0 ? w : 0;
+                item.boxWeights = [];
+                item.boxes = 0;
+                if (item.costPerLb > 0) {
+                    item.cost = parseFloat((item.costPerLb * item.rawWeight).toFixed(2));
+                }
+            } else if (field === 'costPerLb') {
+                const rate = parseFloat(value);
+                item.costPerLb = !isNaN(rate) && rate >= 0 ? rate : 0;
+                item.cost = parseFloat((item.costPerLb * item.rawWeight).toFixed(2));
+            } else if (field === 'cost') {
+                const total = parseFloat(value);
+                item.cost = !isNaN(total) && total >= 0 ? total : 0;
+                item.costPerLb = item.rawWeight > 0 ? parseFloat((item.cost / item.rawWeight).toFixed(4)) : 0;
+            }
+
+            persistEntries();
+            renderTable();
+            renderSummary();
+        }
+
+        function removeEntry(id) {
+            entries = entries.filter(e => e.id !== id);
+            persistEntries();
+            renderAll();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('entries-tbody');
+            const emptyState = document.getElementById('empty-state');
+            document.getElementById('item-count-text').textContent = entries.length;
+
+            if (entries.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tbody.innerHTML = entries.map(item => {
+                const boxStr = Array.isArray(item.boxWeights) && item.boxWeights.length > 0
+                    ? item.boxWeights.join(', ')
+                    : '';
+                return `
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="py-2 pl-4 pr-2">
+                            <input type="text" value="${escapeHtml(item.brand || '')}" list="brand-suggestions"
+                                onchange="updateInlineEntry('${item.id}', 'brand', this.value)"
+                                class="w-full px-2 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-500 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none">
+                        </td>
+                        <td class="py-2 px-2">
+                            <input type="text" value="${escapeHtml(item.name || '')}"
+                                onchange="updateInlineEntry('${item.id}', 'name', this.value)"
+                                class="w-full px-2 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-500 rounded-lg text-xs font-semibold text-slate-900 focus:outline-none">
+                        </td>
+                        <td class="py-2 px-2">
+                            <input type="text" value="${escapeHtml(boxStr)}" placeholder="—"
+                                onchange="updateInlineEntry('${item.id}', 'boxWeights', this.value)"
+                                class="w-full px-2 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-500 rounded-lg font-mono text-xs text-slate-600 focus:outline-none">
+                        </td>
+                        <td class="py-2 px-2 text-right">
+                            <input type="number" step="0.01" min="0.01" value="${item.rawWeight ? item.rawWeight.toFixed(2) : ''}"
+                                onchange="updateInlineEntry('${item.id}', 'rawWeight', this.value)"
+                                class="w-20 text-right px-2 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-500 rounded-lg font-mono font-bold text-xs text-slate-900 focus:outline-none">
+                        </td>
+                        <td class="py-2 px-2 text-right">
+                            <input type="number" step="0.01" min="0" value="${item.costPerLb > 0 ? item.costPerLb.toFixed(2) : ''}" placeholder="0.00"
+                                onchange="updateInlineEntry('${item.id}', 'costPerLb', this.value)"
+                                class="w-18 text-right px-2 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-500 rounded-lg font-mono text-xs text-slate-700 focus:outline-none">
+                        </td>
+                        <td class="py-2 px-2 text-right">
+                            <input type="number" step="0.01" min="0" value="${item.cost > 0 ? item.cost.toFixed(2) : ''}" placeholder="0.00"
+                                onchange="updateInlineEntry('${item.id}', 'cost', this.value)"
+                                class="w-22 text-right px-2 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-500 rounded-lg font-mono font-bold text-xs text-slate-900 focus:outline-none">
+                        </td>
+                        <td class="py-2 pl-2 pr-3 text-right">
+                            <button type="button" onclick="removeEntry('${item.id}')" title="Remove"
+                                class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function renderAll() {
+            const isBeef = batchCategory === 'Taco Beef';
+            const isPork = batchCategory === 'Taco Pork';
+            const isMarinated = isBeef || isPork;
+
+            document.getElementById('chk-taco-beef').checked = isBeef;
+            document.getElementById('chk-taco-pork').checked = isPork;
+
+            const beefLabel = document.getElementById('label-taco-beef');
+            const porkLabel = document.getElementById('label-taco-pork');
+            beefLabel.className = `flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition select-none ${
+                isBeef ? 'border-amber-500 bg-amber-50/70' : 'border-slate-200 bg-slate-50 hover:border-amber-400'
+            }`;
+            porkLabel.className = `flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition select-none ${
+                isPork ? 'border-rose-500 bg-rose-50/70' : 'border-slate-200 bg-slate-50 hover:border-rose-400'
+            }`;
+
+            const pill = document.getElementById('selected-type-pill');
+            const summaryBadge = document.getElementById('summary-category-badge');
+            if (isMarinated) {
+                pill.textContent = `${formatCategoryLabel(batchCategory)} (+25%)`;
+                pill.className = isBeef
+                    ? 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800'
+                    : 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
+                summaryBadge.textContent = `${formatCategoryLabel(batchCategory)} (+25%)`;
+            } else {
+                pill.textContent = t('standardCut');
+                pill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+                summaryBadge.textContent = t('standard');
+            }
+
+            document.getElementById('step4-title').textContent = isMarinated ? t('step4') : t('step4Natural');
+            document.getElementById('card-raw-val-lbl').textContent = isMarinated ? t('cardRawVal') : t('cardRawValNatural');
+            document.getElementById('card-est-mar-box').classList.toggle('hidden', !isMarinated);
+            document.getElementById('card-est-val-box').classList.toggle('hidden', !isMarinated);
+            document.getElementById('card-actual-wt-lbl').textContent = isMarinated ? t('cardActualWt') : t('cardActualWtNatural');
+            document.getElementById('comp-wt-diff-lbl').textContent = isMarinated ? t('compWtDiff') : t('compWtDiffNatural');
+            document.getElementById('comp-act-val-lbl').textContent = isMarinated ? t('compActVal') : t('compActValNatural');
+
+            updateCostModeUI();
+            renderTable();
+            renderSummary();
+        }
+
+        function initApp() {
+            try {
+                const savedEntries = JSON.parse(localStorage.getItem(STORAGE_ENTRIES_KEY) || '[]');
+                if (Array.isArray(savedEntries)) entries = savedEntries;
+
+                const savedHistory = JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY) || '[]');
+                if (Array.isArray(savedHistory)) batchHistory = savedHistory;
+
+                const savedMeta = JSON.parse(localStorage.getItem(STORAGE_META_KEY) || '{}');
+                if (savedMeta.lang === 'es' || savedMeta.lang === 'en') currentLang = savedMeta.lang;
+                if (savedMeta.category) batchCategory = savedMeta.category;
+                if (savedMeta.operator) document.getElementById('operator-input').value = savedMeta.operator;
+
+                // Auto-populate Lot # with current date + random number if empty or from a previous date
+                const todayPrefix = generateDefaultBatchId().split('-')[0];
+                const existingBatchId = (savedMeta.batchId || '').trim();
+                document.getElementById('batch-id-input').value = (existingBatchId && existingBatchId.startsWith(todayPrefix))
+                    ? existingBatchId
+                    : generateDefaultBatchId();
+                saveMeta();
+            } catch (e) {
+                document.getElementById('batch-id-input').value = generateDefaultBatchId();
+            }
+
+            document.getElementById('history-count-badge').textContent = batchHistory.length;
+            updateLiveDateDisplay();
+            applyLanguage();
+            renderAll();
+            lucide.createIcons();
+        }
+
         function formatCategoryLabel(cat) {
             if (cat === 'Taco Beef') return t('tacoBeef');
             if (cat === 'Taco Pork') return t('tacoPork');
@@ -643,8 +1009,8 @@
             document.getElementById('product-brand').placeholder = t('brandPlaceholder');
             document.getElementById('lbl-product-name').textContent = t('productLbl');
             document.getElementById('product-name').placeholder = t('productPlaceholder');
-            document.getElementById('lbl-each-box-wt').textContent = t('eachBoxLbl');
-            document.getElementById('product-box-weights').placeholder = t('eachBoxPlaceholder');
+            document.getElementById('lbl-box-count').textContent = t('boxCountLbl');
+            document.getElementById('lbl-individual-boxes-title').textContent = t('individualBoxesTitle');
             document.getElementById('lbl-total-raw-wt').textContent = t('totalRawWtLbl');
             document.getElementById('lbl-box-tip').innerHTML = t('boxTipHtml');
             document.getElementById('btn-add-product').textContent = t('addProduct');
@@ -678,231 +1044,12 @@
             document.getElementById('btn-copy-wa').textContent = t('copyWa');
             document.getElementById('modal-saved-title').textContent = t('modalSavedTitle');
 
-            const liveBoxList = parseBoxWeightsList(document.getElementById('product-box-weights').value);
-            document.getElementById('live-box-count-badge').textContent = `${liveBoxList.length} ${liveBoxList.length === 1 ? t('boxSingular') : t('boxPlural')}`;
+            const boxCount = parseInt(document.getElementById('product-box-count').value, 10) || 0;
+            document.getElementById('live-box-count-badge').textContent = `${boxCount} ${boxCount === 1 ? t('boxSingular') : t('boxPlural')}`;
+            document.querySelectorAll('.individual-box-label').forEach((lbl, i) => {
+                lbl.textContent = `${t('boxLabelPrefix')} ${i + 1}`;
+            });
         }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            updateClock();
-            setInterval(updateClock, 30000);
-            loadState();
-            applyLanguage();
-            renderAll();
-            lucide.createIcons();
-        });
-
-        function updateClock() {
-            const now = new Date();
-            const locale = currentLang === 'es' ? 'es-ES' : 'en-US';
-            document.getElementById('live-date-display').textContent = now.toLocaleDateString(locale, {
-                month: 'short', day: 'numeric', year: 'numeric'
-            }) + ' • ' + now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
-        }
-
-        function generateDefaultBatchId() {
-            const now = new Date();
-            const mm = String(now.getMonth() + 1).padStart(2, '0');
-            const dd = String(now.getDate()).padStart(2, '0');
-            const rand = String(Math.floor(100 + Math.random() * 900));
-            return `TM-${mm}${dd}-${rand}`;
-        }
-
-        function loadState() {
-            try {
-                entries = JSON.parse(localStorage.getItem(STORAGE_ENTRIES_KEY)) || [];
-                batchHistory = JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY)) || [];
-                const meta = JSON.parse(localStorage.getItem(STORAGE_META_KEY)) || {};
-
-                currentLang = meta.lang === 'es' ? 'es' : 'en';
-                document.getElementById('batch-id-input').value = meta.batchId || generateDefaultBatchId();
-                document.getElementById('operator-input').value = meta.operator || '';
-                batchCategory = meta.batchCategory || 'Standard';
-                costEntryMode = meta.costEntryMode || 'per_lb';
-                actualMarinatedWeight = (typeof meta.actualMarinatedWeight === 'number' && meta.actualMarinatedWeight > 0)
-                    ? meta.actualMarinatedWeight
-                    : null;
-                document.getElementById('actual-marinated-input').value = actualMarinatedWeight !== null ? actualMarinatedWeight : '';
-
-                entries = entries.map(item => {
-                    const boxWeights = Array.isArray(item.boxWeights) ? item.boxWeights : [];
-                    return {
-                        ...item,
-                        brand: item.brand || '',
-                        boxWeights,
-                        boxes: boxWeights.length > 0 ? boxWeights.length : (item.boxes || 0),
-                        costPerLb: typeof item.costPerLb === 'number'
-                            ? item.costPerLb
-                            : (item.rawWeight > 0 && item.cost > 0 ? parseFloat((item.cost / item.rawWeight).toFixed(4)) : 0)
-                    };
-                });
-            } catch (e) {
-                console.error('Failed to load state:', e);
-            }
-        }
-
-        function saveMeta() {
-            localStorage.setItem(STORAGE_META_KEY, JSON.stringify({
-                lang: currentLang,
-                batchId: document.getElementById('batch-id-input').value.trim(),
-                operator: document.getElementById('operator-input').value.trim(),
-                batchCategory,
-                costEntryMode,
-                actualMarinatedWeight
-            }));
-        }
-
-        function handleActualMarinatedInput() {
-            const val = parseFloat(document.getElementById('actual-marinated-input').value);
-            actualMarinatedWeight = (!isNaN(val) && val > 0) ? val : null;
-            saveMeta();
-            renderSummary();
-        }
-
-        function resetActualMarinated() {
-            actualMarinatedWeight = null;
-            document.getElementById('actual-marinated-input').value = '';
-            saveMeta();
-            renderSummary();
-        }
-
-        function persistEntries() {
-            localStorage.setItem(STORAGE_ENTRIES_KEY, JSON.stringify(entries));
-        }
-
-        function persistHistory() {
-            localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(batchHistory));
-            document.getElementById('history-count-badge').textContent = batchHistory.length;
-        }
-
-        function handleCategoryToggle(selected) {
-            const beefChk = document.getElementById('chk-taco-beef');
-            const porkChk = document.getElementById('chk-taco-pork');
-
-            if (selected === 'Taco Beef') {
-                if (beefChk.checked) {
-                    porkChk.checked = false;
-                    batchCategory = 'Taco Beef';
-                } else {
-                    batchCategory = 'Standard';
-                }
-            } else if (selected === 'Taco Pork') {
-                if (porkChk.checked) {
-                    beefChk.checked = false;
-                    batchCategory = 'Taco Pork';
-                } else {
-                    batchCategory = 'Standard';
-                }
-            }
-
-            entries = entries.map(item => ({
-                ...item,
-                category: batchCategory
-            }));
-
-            persistEntries();
-            saveMeta();
-            renderAll();
-        }
-
-        function syncCategoryUI() {
-            const beefChk = document.getElementById('chk-taco-beef');
-            const porkChk = document.getElementById('chk-taco-pork');
-            const beefLabel = document.getElementById('label-taco-beef');
-            const porkLabel = document.getElementById('label-taco-pork');
-            const costWrapper = document.getElementById('cost-field-wrapper');
-            const addBtnWrapper = document.getElementById('add-btn-wrapper');
-            const costInput = document.getElementById('product-cost');
-            const typePill = document.getElementById('selected-type-pill');
-            const summaryBadge = document.getElementById('summary-category-badge');
-            const step4Title = document.getElementById('step4-title');
-            const cardRawValLbl = document.getElementById('card-raw-val-lbl');
-            const cardEstMarBox = document.getElementById('card-est-mar-box');
-            const cardEstValBox = document.getElementById('card-est-val-box');
-            const cardActualWtBox = document.getElementById('card-actual-wt-box');
-            const cardActualWtLbl = document.getElementById('card-actual-wt-lbl');
-            const compWtDiffLbl = document.getElementById('comp-wt-diff-lbl');
-            const compActValLbl = document.getElementById('comp-act-val-lbl');
-
-            const isBeef = batchCategory === 'Taco Beef';
-            const isPork = batchCategory === 'Taco Pork';
-            const isMarinated = isBeef || isPork;
-
-            beefChk.checked = isBeef;
-            porkChk.checked = isPork;
-
-            beefLabel.className = isBeef
-                ? 'flex items-center gap-3 p-3.5 rounded-xl border-2 border-amber-500 bg-amber-50 cursor-pointer transition select-none'
-                : 'flex items-center gap-3 p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:border-amber-400 cursor-pointer transition select-none';
-
-            porkLabel.className = isPork
-                ? 'flex items-center gap-3 p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 cursor-pointer transition select-none'
-                : 'flex items-center gap-3 p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:border-rose-400 cursor-pointer transition select-none';
-
-            // Cost is always visible and always optional for any product
-            costWrapper.classList.remove('hidden');
-            addBtnWrapper.className = 'sm:col-span-5';
-            costInput.required = false;
-
-            if (isMarinated) {
-                typePill.textContent = formatCategoryLabel(batchCategory);
-                typePill.className = isBeef
-                    ? 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800'
-                    : 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
-                summaryBadge.textContent = formatCategoryLabel(batchCategory);
-                summaryBadge.className = isBeef
-                    ? 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950'
-                    : 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500 text-white';
-                step4Title.textContent = t('step4');
-                cardRawValLbl.textContent = t('cardRawVal');
-                cardEstMarBox.classList.remove('hidden');
-                cardEstValBox.classList.remove('hidden');
-                cardActualWtBox.classList.remove('hidden');
-                cardActualWtBox.className = 'bg-slate-800 rounded-xl p-3.5 border border-sky-500/50 col-span-2 sm:col-span-1 space-y-1.5';
-                cardActualWtLbl.textContent = t('cardActualWt');
-                compWtDiffLbl.textContent = t('compWtDiff');
-                compActValLbl.textContent = t('compActVal');
-            } else {
-                typePill.textContent = t('standardCut');
-                typePill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
-                summaryBadge.textContent = t('standard');
-                summaryBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300';
-                step4Title.textContent = t('step4Natural');
-                cardRawValLbl.textContent = t('cardRawValNatural');
-                cardEstMarBox.classList.add('hidden');
-                cardEstValBox.classList.add('hidden');
-                cardActualWtBox.classList.remove('hidden');
-                cardActualWtBox.className = 'bg-slate-800 rounded-xl p-3.5 border border-sky-500/50 col-span-2 sm:col-span-3 space-y-1.5';
-                cardActualWtLbl.textContent = t('cardActualWtNatural');
-                compWtDiffLbl.textContent = t('compWtDiffNatural');
-                compActValLbl.textContent = t('compActValNatural');
-            }
-
-            syncCostModeUI();
-        }
-
-        function toggleCostEntryMode() {
-            costEntryMode = costEntryMode === 'per_lb' ? 'total' : 'per_lb';
-            saveMeta();
-            syncCostModeUI();
-            document.getElementById('product-cost').focus();
-        }
-
-        function syncCostModeUI() {
-            const label = document.getElementById('cost-input-label');
-            const toggleBtn = document.getElementById('cost-mode-toggle');
-            const suffix = document.getElementById('cost-unit-suffix');
-
-            if (costEntryMode === 'per_lb') {
-                label.textContent = t('costPerLbLbl');
-                toggleBtn.textContent = t('switchToTotal');
-                suffix.textContent = '/ lb';
-            } else {
-                label.textContent = t('totalLineCostLbl');
-                toggleBtn.textContent = t('switchToPerLb');
-                suffix.textContent = t('unitTotal');
-            }
-        }
-
         function parseBoxWeightsList(rawStr) {
             if (!rawStr || !rawStr.trim()) return [];
             return rawStr
@@ -911,30 +1058,77 @@
                 .filter(n => !isNaN(n) && n > 0);
         }
 
-        function handleBoxWeightsInput() {
-            const rawStr = document.getElementById('product-box-weights').value;
-            const list = parseBoxWeightsList(rawStr);
+        function handleBoxCountChange() {
+            const countInput = document.getElementById('product-box-count');
+            let count = parseInt(countInput.value, 10);
+            if (isNaN(count) || count < 0) count = 0;
+            if (count > 100) {
+                count = 100;
+                countInput.value = 100;
+            }
+
+            const container = document.getElementById('individual-boxes-container');
+            const grid = document.getElementById('individual-boxes-grid');
             const badge = document.getElementById('live-box-count-badge');
             const weightInput = document.getElementById('product-weight');
 
-            badge.textContent = `${list.length} ${list.length === 1 ? t('boxSingular') : t('boxPlural')}`;
-            if (list.length > 0) {
-                const sum = list.reduce((acc, w) => acc + w, 0);
-                weightInput.value = sum.toFixed(2);
+            // Preserve any weights already typed into existing boxes
+            const existingValues = Array.from(grid.querySelectorAll('.individual-box-input')).map(inp => inp.value);
+
+            badge.textContent = `${count} ${count === 1 ? t('boxSingular') : t('boxPlural')}`;
+
+            if (count === 0) {
+                container.classList.add('hidden');
+                grid.innerHTML = '';
+                weightInput.readOnly = false;
+                weightInput.classList.remove('bg-slate-100', 'text-blue-700');
+                return;
             }
+
+            container.classList.remove('hidden');
+            weightInput.readOnly = true;
+            weightInput.classList.add('bg-slate-100', 'text-blue-700');
+
+            grid.innerHTML = '';
+            for (let i = 0; i < count; i++) {
+                const prevVal = existingValues[i] !== undefined ? existingValues[i] : '';
+                const wrapper = document.createElement('div');
+                wrapper.className = 'bg-white border border-slate-200 rounded-lg px-2 py-1.5';
+                wrapper.innerHTML = `
+                    <label class="individual-box-label block text-[10px] font-bold text-slate-500 mb-0.5">${escapeHtml(t('boxLabelPrefix'))} ${i + 1}</label>
+                    <input type="number" step="0.01" min="0.01" required value="${escapeHtml(prevVal)}" placeholder="0.00"
+                        oninput="recalculateIndividualBoxesTotal()"
+                        class="individual-box-input w-full font-mono font-bold text-xs text-slate-900 focus:outline-none">
+                `;
+                grid.appendChild(wrapper);
+            }
+
+            recalculateIndividualBoxesTotal();
+        }
+
+        function recalculateIndividualBoxesTotal() {
+            const inputs = Array.from(document.querySelectorAll('.individual-box-input'));
+            const weightInput = document.getElementById('product-weight');
+            if (inputs.length === 0) return;
+
+            const sum = inputs.reduce((acc, inp) => {
+                const val = parseFloat(inp.value);
+                return acc + (!isNaN(val) && val > 0 ? val : 0);
+            }, 0);
+
+            weightInput.value = sum > 0 ? sum.toFixed(2) : '';
+        }
+
+        function getIndividualBoxWeightsFromDOM() {
+            const inputs = Array.from(document.querySelectorAll('.individual-box-input'));
+            return inputs.map(inp => parseFloat(inp.value));
         }
 
         function handleManualWeightChange() {
-            const rawStr = document.getElementById('product-box-weights').value;
-            const list = parseBoxWeightsList(rawStr);
-            const manualWt = parseFloat(document.getElementById('product-weight').value) || 0;
-
-            if (list.length > 0) {
-                const sum = list.reduce((acc, w) => acc + w, 0);
-                if (Math.abs(sum - manualWt) > 0.009) {
-                    document.getElementById('product-box-weights').value = '';
-                    document.getElementById('live-box-count-badge').textContent = `0 ${t('boxPlural')}`;
-                }
+            const boxCount = parseInt(document.getElementById('product-box-count').value, 10) || 0;
+            if (boxCount > 0) {
+                document.getElementById('product-box-count').value = '';
+                handleBoxCountChange();
             }
         }
 
@@ -943,13 +1137,14 @@
 
             const brandInput = document.getElementById('product-brand');
             const nameInput = document.getElementById('product-name');
-            const boxWeightsInput = document.getElementById('product-box-weights');
+            const boxCountInput = document.getElementById('product-box-count');
             const weightInput = document.getElementById('product-weight');
             const costInput = document.getElementById('product-cost');
 
             const brand = brandInput.value.trim();
             const name = nameInput.value.trim();
-            const boxWeights = parseBoxWeightsList(boxWeightsInput.value);
+            const expectedBoxes = parseInt(boxCountInput.value, 10) || 0;
+            const domBoxWeights = expectedBoxes > 0 ? getIndividualBoxWeightsFromDOM() : [];
             const rawWeight = parseFloat(weightInput.value);
             const rawCostStr = costInput.value.trim();
             const enteredCost = rawCostStr === '' ? 0 : parseFloat(rawCostStr);
@@ -959,6 +1154,18 @@
                 brandInput.focus();
                 return;
             }
+
+            if (expectedBoxes > 0) {
+                const invalidIdx = domBoxWeights.findIndex(w => isNaN(w) || w <= 0);
+                if (invalidIdx !== -1) {
+                    showToast(t('errMissingBoxWeights'), 'error');
+                    const boxInputs = document.querySelectorAll('.individual-box-input');
+                    if (boxInputs[invalidIdx]) boxInputs[invalidIdx].focus();
+                    return;
+                }
+            }
+
+            const boxWeights = expectedBoxes > 0 ? domBoxWeights : [];
 
             if (!name || isNaN(rawWeight) || rawWeight <= 0) {
                 showToast(t('errNameWt'), 'error');
@@ -996,236 +1203,13 @@
 
             brandInput.value = '';
             nameInput.value = '';
-            boxWeightsInput.value = '';
-            document.getElementById('live-box-count-badge').textContent = `0 ${t('boxPlural')}`;
+            boxCountInput.value = '';
+            handleBoxCountChange();
             weightInput.value = '';
             costInput.value = '';
             renderAll();
             brandInput.focus();
             showToast(`${t('toastAdded')} ${brand} - ${name} (${rawWeight.toFixed(2)} lbs)`, 'success');
-        }
-
-        function updateInlineField(id, field, rawValue) {
-            const idx = entries.findIndex(item => item.id === id);
-            if (idx === -1) return;
-            const tr = document.querySelector(`tr[data-row-id="${id}"]`);
-
-            const syncLineCostFromRate = () => {
-                if ((entries[idx].costPerLb || 0) > 0 && (entries[idx].rawWeight || 0) > 0) {
-                    entries[idx].cost = parseFloat((entries[idx].costPerLb * entries[idx].rawWeight).toFixed(2));
-                    if (tr) {
-                        const costInput = tr.querySelector('.inline-cost-input');
-                        if (costInput) costInput.value = entries[idx].cost.toFixed(2);
-                    }
-                }
-            };
-
-            if (field === 'brand') {
-                entries[idx].brand = rawValue;
-            } else if (field === 'name') {
-                entries[idx].name = rawValue;
-            } else if (field === 'boxWeights') {
-                const list = parseBoxWeightsList(rawValue);
-                entries[idx].boxWeights = list;
-                entries[idx].boxes = list.length;
-                if (tr) {
-                    const countLabel = tr.querySelector('.inline-box-count');
-                    if (countLabel) countLabel.textContent = list.length > 0 ? `${list.length} ${list.length === 1 ? t('boxSingular') : t('boxPlural')}` : '';
-                }
-                if (list.length > 0) {
-                    entries[idx].rawWeight = parseFloat(list.reduce((a, b) => a + b, 0).toFixed(2));
-                    if (tr) {
-                        const rawInput = tr.querySelector('.inline-raw-input');
-                        if (rawInput) rawInput.value = entries[idx].rawWeight;
-                    }
-                    syncLineCostFromRate();
-                }
-            } else if (field === 'rawWeight') {
-                const parsed = parseFloat(rawValue);
-                entries[idx].rawWeight = isNaN(parsed) || parsed < 0 ? 0 : parsed;
-                entries[idx].boxWeights = [];
-                entries[idx].boxes = 0;
-                if (tr) {
-                    const boxListInput = tr.querySelector('.inline-boxlist-input');
-                    const countLabel = tr.querySelector('.inline-box-count');
-                    if (boxListInput) boxListInput.value = '';
-                    if (countLabel) countLabel.textContent = '';
-                }
-                syncLineCostFromRate();
-            } else if (field === 'costPerLb') {
-                const parsed = parseFloat(rawValue);
-                entries[idx].costPerLb = isNaN(parsed) || parsed < 0 ? 0 : parsed;
-                entries[idx].cost = parseFloat((entries[idx].costPerLb * (entries[idx].rawWeight || 0)).toFixed(2));
-                if (tr) {
-                    const costInput = tr.querySelector('.inline-cost-input');
-                    if (costInput) costInput.value = entries[idx].cost > 0 ? entries[idx].cost.toFixed(2) : '';
-                }
-            } else if (field === 'cost') {
-                const parsed = parseFloat(rawValue);
-                entries[idx].cost = isNaN(parsed) || parsed < 0 ? 0 : parsed;
-                entries[idx].costPerLb = (entries[idx].rawWeight || 0) > 0
-                    ? parseFloat((entries[idx].cost / entries[idx].rawWeight).toFixed(4))
-                    : 0;
-                if (tr) {
-                    const rateInput = tr.querySelector('.inline-rate-input');
-                    if (rateInput) rateInput.value = entries[idx].costPerLb > 0 ? entries[idx].costPerLb.toFixed(2) : '';
-                }
-            }
-
-            persistEntries();
-            renderSummary();
-        }
-
-        function deleteEntry(id) {
-            entries = entries.filter(item => item.id !== id);
-            persistEntries();
-            renderAll();
-        }
-
-        function clearCurrentBatch() {
-            if (entries.length === 0) return;
-            entries = [];
-            actualMarinatedWeight = null;
-            lastSavedRecord = null;
-            document.getElementById('actual-marinated-input').value = '';
-            saveMeta();
-            persistEntries();
-            document.getElementById('whatsapp-output-card').classList.add('hidden');
-            renderAll();
-            showToast(t('toastCleared'), 'info');
-        }
-
-        function startNewBatch() {
-            entries = [];
-            batchCategory = 'Standard';
-            actualMarinatedWeight = null;
-            lastSavedRecord = null;
-            document.getElementById('actual-marinated-input').value = '';
-            persistEntries();
-            document.getElementById('batch-id-input').value = generateDefaultBatchId();
-            document.getElementById('whatsapp-output-card').classList.add('hidden');
-            saveMeta();
-            renderAll();
-            showToast(t('toastNewBatch'), 'info');
-        }
-
-        function renderAll() {
-            syncCategoryUI();
-            renderTable();
-            renderSummary();
-            document.getElementById('history-count-badge').textContent = batchHistory.length;
-            lucide.createIcons();
-        }
-
-        function renderTable() {
-            const tbody = document.getElementById('entries-tbody');
-            const emptyState = document.getElementById('empty-state');
-
-            document.getElementById('item-count-text').textContent = entries.length;
-            tbody.innerHTML = '';
-
-            if (entries.length === 0) {
-                emptyState.classList.remove('hidden');
-                return;
-            }
-            emptyState.classList.add('hidden');
-
-            entries.forEach(item => {
-                const boxList = Array.isArray(item.boxWeights) ? item.boxWeights : [];
-                const boxListText = boxList.join(', ');
-                const tr = document.createElement('tr');
-                tr.dataset.rowId = item.id;
-                tr.className = 'hover:bg-slate-50';
-                tr.innerHTML = `
-                    <td class="py-2 pl-4 pr-2">
-                        <input type="text" list="brand-suggestions" value="${escapeHtml(item.brand || '')}" placeholder="${escapeHtml(t('thBrand'))}"
-                            oninput="updateInlineField('${item.id}', 'brand', this.value)"
-                            class="w-full min-w-[110px] px-2 py-1 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 focus:border-blue-600 rounded-lg font-semibold text-slate-800 text-sm focus:outline-none">
-                    </td>
-                    <td class="py-2 px-2">
-                        <input type="text" value="${escapeHtml(item.name)}" placeholder="${escapeHtml(t('thProduct'))}"
-                            oninput="updateInlineField('${item.id}', 'name', this.value)"
-                            class="w-full min-w-[120px] px-2 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-600 rounded-lg font-semibold text-slate-900 text-sm focus:outline-none">
-                    </td>
-                    <td class="py-2 px-2">
-                        <input type="text" value="${escapeHtml(boxListText)}" placeholder="—"
-                            oninput="updateInlineField('${item.id}', 'boxWeights', this.value)"
-                            class="inline-boxlist-input w-36 px-2 py-1 bg-slate-50 focus:bg-white border border-slate-200 focus:border-blue-600 rounded-lg font-mono text-xs focus:outline-none">
-                        <span class="inline-box-count block text-[10px] font-mono text-blue-600 font-semibold mt-0.5 pl-1">${boxList.length > 0 ? `${boxList.length} ${boxList.length === 1 ? t('boxSingular') : t('boxPlural')}` : ''}</span>
-                    </td>
-                    <td class="py-2 px-2 text-right">
-                        <input type="number" step="0.01" min="0" value="${item.rawWeight > 0 ? item.rawWeight : ''}" placeholder="0.00"
-                            oninput="updateInlineField('${item.id}', 'rawWeight', this.value)"
-                            class="inline-raw-input w-22 px-2 py-1 text-right bg-slate-50 focus:bg-white border border-slate-200 focus:border-blue-600 rounded-lg font-mono font-bold text-slate-800 text-sm focus:outline-none">
-                    </td>
-                    <td class="py-2 px-2 text-right">
-                        <input type="number" step="0.01" min="0" value="${(item.costPerLb || 0) > 0 ? Number(item.costPerLb).toFixed(2) : ''}" placeholder="0.00"
-                            oninput="updateInlineField('${item.id}', 'costPerLb', this.value)"
-                            class="inline-rate-input w-20 px-2 py-1 text-right bg-slate-50 focus:bg-white border border-slate-200 focus:border-blue-600 rounded-lg font-mono text-sm focus:outline-none">
-                    </td>
-                    <td class="py-2 px-2 text-right">
-                        <input type="number" step="0.01" min="0" value="${item.cost > 0 ? Number(item.cost).toFixed(2) : ''}" placeholder="0.00"
-                            oninput="updateInlineField('${item.id}', 'cost', this.value)"
-                            class="inline-cost-input w-24 px-2 py-1 text-right bg-blue-50/50 focus:bg-white border border-blue-200 focus:border-blue-600 rounded-lg font-mono font-bold text-slate-900 text-sm focus:outline-none">
-                    </td>
-                    <td class="py-2 pl-1 pr-3 text-right">
-                        <button type="button" onclick="deleteEntry('${item.id}')" class="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer">
-                            <i data-lucide="x" class="w-4 h-4"></i>
-                        </button>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
-
-        function computeTotals(itemList, category = batchCategory) {
-            let totalRaw = 0;
-            let totalCost = 0;
-            let totalBoxes = 0;
-
-            itemList.forEach(item => {
-                const raw = parseFloat(item.rawWeight) || 0;
-                const cost = parseFloat(item.cost) || 0;
-                const boxCount = Array.isArray(item.boxWeights) && item.boxWeights.length > 0
-                    ? item.boxWeights.length
-                    : (parseInt(item.boxes, 10) || 0);
-                totalRaw += raw;
-                totalCost += cost;
-                totalBoxes += boxCount;
-            });
-
-            const isMarinated = (category === 'Taco Beef' || category === 'Taco Pork');
-            const factor = isMarinated ? MARINADE_FACTOR : 1;
-            const totalMarinated = totalRaw * factor;
-            const marinadeGain = totalMarinated - totalRaw;
-            const rawValuePerLb = totalRaw > 0 ? (totalCost / totalRaw) : 0;
-            const valuePerLb = totalMarinated > 0 ? (totalCost / totalMarinated) : 0;
-
-            const hasActual = typeof actualMarinatedWeight === 'number' && actualMarinatedWeight > 0;
-            const weightDiff = hasActual ? (actualMarinatedWeight - totalMarinated) : 0;
-            const actualGainPct = (hasActual && totalRaw > 0) ? (((actualMarinatedWeight - totalRaw) / totalRaw) * 100) : 0;
-            const actualYieldPct = (hasActual && totalRaw > 0) ? ((actualMarinatedWeight / totalRaw) * 100) : 0;
-            const actualValuePerLb = (hasActual && actualMarinatedWeight > 0) ? (totalCost / actualMarinatedWeight) : 0;
-            const valueDiffVsBefore = hasActual ? (actualValuePerLb - rawValuePerLb) : 0;
-            const valueDiffVsEst = hasActual ? (actualValuePerLb - valuePerLb) : 0;
-
-            return {
-                isMarinated,
-                totalRaw,
-                totalMarinated,
-                marinadeGain,
-                totalCost,
-                rawValuePerLb,
-                valuePerLb,
-                totalBoxes,
-                actualMarinatedWeight: hasActual ? actualMarinatedWeight : null,
-                weightDiff,
-                actualGainPct,
-                actualYieldPct,
-                actualValuePerLb,
-                valueDiffVsBefore,
-                valueDiffVsEst
-            };
         }
 
         function renderSummary() {
@@ -1504,7 +1488,8 @@
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#039;');
         }
+
+        window.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
 </html>
-```
