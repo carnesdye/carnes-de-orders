@@ -117,12 +117,23 @@
 
             <form id="entry-form" onsubmit="handleFormSubmit(event)" class="space-y-3">
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                    <!-- Brand Name (Required with Datalist) -->
-                    <div class="sm:col-span-3">
+                    <!-- Brand Name (Required with Custom Searchable Dropdown) -->
+                    <div class="sm:col-span-3 relative" id="brand-picker-wrapper">
                         <label for="product-brand" id="lbl-brand" class="block text-xs font-semibold text-slate-600 mb-1">Brand *</label>
-                        <input type="text" id="product-brand" required autocomplete="off" list="brand-suggestions"
-                            placeholder="Select or type brand"
-                            class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                        <div class="relative">
+                            <input type="text" id="product-brand" required autocomplete="off"
+                                placeholder="Select or type brand"
+                                onfocus="openBrandDropdown()"
+                                oninput="filterBrandDropdown()"
+                                class="w-full pl-3 pr-8 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                            <button type="button" onclick="toggleBrandDropdown()" tabindex="-1" aria-label="Toggle brands list"
+                                class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer">
+                                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div id="brand-dropdown-menu"
+                            class="hidden absolute left-0 right-0 top-full mt-1 z-40 bg-white border border-slate-200 rounded-xl shadow-xl max-h-56 overflow-y-auto py-1">
+                        </div>
                         <datalist id="brand-suggestions">
                             <option value="Rancho17">
                             <option value="Praderas">
@@ -156,6 +167,12 @@
                             <option value="Unico">
                             <option value="Los Cabos">
                             <option value="WestCreek">
+                            <option value="Adams">
+                            <option value="Riverbend">
+                            <option value="Indiana">
+                            <option value="Heartland">
+                            <option value="Pilgrim">
+                            <option value="Chaparral">
                         </datalist>
                     </div>
 
@@ -204,7 +221,17 @@
 
                 <!-- Conditional Cost Row + Add Button -->
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end pt-1">
-                    <div id="cost-field-wrapper" class="sm:col-span-7">
+                    <!-- Optional Separated Weight (e.g., tips from shoulder clod) -->
+                    <div class="sm:col-span-3">
+                        <label for="product-separated-weight" id="lbl-separated-wt" class="block text-xs font-semibold text-amber-800 mb-1">Separated (lbs) (Opt.)</label>
+                        <div class="relative">
+                            <input type="number" id="product-separated-weight" step="0.01" min="0" placeholder="0.00"
+                                class="w-full pr-9 pl-3 py-2.5 bg-amber-50/70 border border-amber-300 rounded-xl text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white">
+                            <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-mono text-amber-700">lbs</span>
+                        </div>
+                    </div>
+
+                    <div id="cost-field-wrapper" class="sm:col-span-5">
                         <div class="flex items-center justify-between mb-1">
                             <label for="product-cost" id="cost-input-label" class="text-xs font-bold text-blue-900">Cost per lb ($/lb) (Optional)</label>
                             <button type="button" id="cost-mode-toggle" onclick="toggleCostEntryMode()"
@@ -220,12 +247,24 @@
                         </div>
                     </div>
 
-                    <div id="add-btn-wrapper" class="sm:col-span-5">
+                    <div id="add-btn-wrapper" class="sm:col-span-4">
                         <button type="submit"
                             class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow flex items-center justify-center gap-2 transition cursor-pointer">
                             <i data-lucide="plus" class="w-4 h-4"></i>
                             <span id="btn-add-product">Add Product</span>
                         </button>
+                    </div>
+                </div>
+
+                <!-- Quick-Tap Saved Brands & Products (One-Click Reselect) -->
+                <div id="quick-picks-panel" class="hidden pt-2 border-t border-slate-100 space-y-2">
+                    <div id="quick-brands-row" class="hidden flex flex-wrap items-center gap-1.5">
+                        <span id="lbl-quick-brands" class="text-[11px] font-semibold text-slate-400 mr-1">Recent Brands:</span>
+                        <div id="quick-brands-list" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <div id="quick-products-row" class="hidden flex flex-wrap items-center gap-1.5">
+                        <span id="lbl-quick-products" class="text-[11px] font-semibold text-slate-400 mr-1">Recent Products:</span>
+                        <div id="quick-products-list" class="flex flex-wrap gap-1.5"></div>
                     </div>
                 </div>
             </form>
@@ -246,10 +285,11 @@
                         <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50">
                             <th id="th-brand-col" class="py-2.5 pl-4 pr-2 w-36">Brand *</th>
                             <th id="th-product-col" class="py-2.5 px-2">Product *</th>
-                            <th id="th-boxwt-col" class="py-2.5 px-2 w-40">Each Box Wt (lbs)</th>
-                            <th id="th-rawwt-col" class="py-2.5 px-2 text-right w-24">Raw Wt</th>
-                            <th id="th-rate-col" class="py-2.5 px-2 text-right w-22">$/lb</th>
-                            <th id="th-cost-col" class="py-2.5 px-2 text-right w-26">Total $</th>
+                            <th id="th-boxwt-col" class="py-2.5 px-2 w-36">Each Box Wt (lbs)</th>
+                            <th id="th-rawwt-col" class="py-2.5 px-2 text-right w-22">Raw Wt</th>
+                            <th id="th-sepwt-col" class="py-2.5 px-2 text-right w-22">Separated</th>
+                            <th id="th-rate-col" class="py-2.5 px-2 text-right w-20">$/lb</th>
+                            <th id="th-cost-col" class="py-2.5 px-2 text-right w-24">Total $</th>
                             <th class="py-2.5 pl-2 pr-3 w-10"></th>
                         </tr>
                     </thead>
@@ -381,7 +421,23 @@
         const STORAGE_ENTRIES_KEY = 'proc_room_simple_entries_v1';
         const STORAGE_HISTORY_KEY = 'proc_room_simple_history_v1';
         const STORAGE_META_KEY = 'proc_room_simple_meta_v1';
+        const STORAGE_SAVED_BRANDS_KEY = 'proc_room_saved_brands_v1';
+        const STORAGE_SAVED_PRODUCTS_KEY = 'proc_room_saved_products_v1';
         const MARINADE_FACTOR = 1.25;
+
+        const DEFAULT_BRANDS = [
+            'Rancho17', 'Praderas', 'Sukarne', 'Seaboard', 'Pul', 'Minerva', 'Excel', 'Swift',
+            'Creekstone', '4Star', 'STX', 'Ramada', 'Caviness', 'Gusi', 'Sustainable Beef',
+            'Wolverine', 'Harris Ranch', 'Skiba', 'CBCO', 'Smithfield', 'Blue Ribbon', 'Tyson',
+            'Boneprime', 'Granjero Feliz', 'Harmony', 'American food', 'Pastor Caja', 'Sanderson',
+            'Coverwagon', 'Unico', 'Los Cabos', 'WestCreek', 'Adams', 'Riverbend', 'Indiana',
+            'Heartland', 'Pilgrim', 'Chaparral'
+        ];
+        const DEFAULT_PRODUCTS = [
+            'Beef Chuck Roll', 'Beef Brisket Trim', 'Beef 80/20 Trim', 'Pork Butt', 'Pork Cushion Meat'
+        ];
+        let savedBrands = [];
+        let savedProducts = [];
 
         const I18N = {
             en: {
@@ -409,6 +465,7 @@
                 individualBoxesTitle: 'Enter Weight for Each Box (lbs) *',
                 boxLabelPrefix: 'Box',
                 totalRawWtLbl: 'Total Raw Wt (lbs) *',
+                separatedWtLbl: 'Separated (lbs) (Opt.)',
                 boxTipHtml: 'Tip: Enter how many boxes in <span class="font-semibold text-slate-600"># of Boxes</span> to auto-generate individual weight boxes, or leave at 0 to enter Total Raw Wt directly.',
                 errMissingBoxWeights: 'Please enter a valid weight for every box.',
                 costPerLbLbl: 'Cost per lb ($/lb) (Optional)',
@@ -417,12 +474,15 @@
                 switchToPerLb: 'Switch to $/lb',
                 unitTotal: 'total',
                 addProduct: 'Add Product',
+                quickBrands: 'Recent Brands:',
+                quickProducts: 'Recent Products:',
                 step3: '3. Products in Batch',
                 clearAll: 'Clear All',
                 thBrand: 'Brand *',
                 thProduct: 'Product *',
                 thBoxWt: 'Each Box Wt (lbs)',
                 thRawWt: 'Raw Wt',
+                thSepWt: 'Separated',
                 thTotalCost: 'Total $',
                 emptyTitle: 'No products added yet',
                 emptySub: 'Add your cuts above (check Taco Beef or Taco Pork if marinated).',
@@ -489,7 +549,8 @@
                 waYield: 'yield',
                 waDiffVs25: 'Diff vs +25% Est.',
                 waCuttingDiff: 'Cutting Loss / Diff',
-                waActualVal: 'Actual Value / lb'
+                waActualVal: 'Actual Value / lb',
+                waSeparated: 'separated'
             },
             es: {
                 hdrTitle: 'Cuarto de Proceso',
@@ -516,6 +577,7 @@
                 individualBoxesTitle: 'Ingrese el Peso de Cada Caja (lbs) *',
                 boxLabelPrefix: 'Caja',
                 totalRawWtLbl: 'Peso Crudo Total (lbs) *',
+                separatedWtLbl: 'Separado (lbs) (Opc.)',
                 boxTipHtml: 'Tip: Ingrese cuántas cajas en <span class="font-semibold text-slate-600"># de Cajas</span> para generar cada caja individual, o deje en 0 para ingresar Peso Crudo directo.',
                 errMissingBoxWeights: 'Ingrese un peso válido para cada caja.',
                 costPerLbLbl: 'Costo por lb ($/lb) (Opcional)',
@@ -524,12 +586,15 @@
                 switchToPerLb: 'Cambiar a $/lb',
                 unitTotal: 'total',
                 addProduct: 'Agregar Producto',
+                quickBrands: 'Marcas Recientes:',
+                quickProducts: 'Productos Recientes:',
                 step3: '3. Productos en el Lote',
                 clearAll: 'Limpiar Todo',
                 thBrand: 'Marca *',
                 thProduct: 'Producto *',
                 thBoxWt: 'Peso Cada Caja (lbs)',
                 thRawWt: 'Peso Crudo',
+                thSepWt: 'Separado',
                 thTotalCost: 'Total $',
                 emptyTitle: 'Aún no hay productos agregados',
                 emptySub: 'Agregue sus cortes arriba (marque Taco Res o Taco Puerco si lleva marinado).',
@@ -596,7 +661,8 @@
                 waYield: 'rendimiento',
                 waDiffVs25: 'Dif. vs Est. +25%',
                 waCuttingDiff: 'Merma / Dif. Corte',
-                waActualVal: 'Valor Real / lb'
+                waActualVal: 'Valor Real / lb',
+                waSeparated: 'separado'
             }
         };
 
@@ -812,6 +878,9 @@
                 if (item.costPerLb > 0) {
                     item.cost = parseFloat((item.costPerLb * item.rawWeight).toFixed(2));
                 }
+            } else if (field === 'separatedWeight') {
+                const sep = parseFloat(value);
+                item.separatedWeight = !isNaN(sep) && sep > 0 ? sep : 0;
             } else if (field === 'costPerLb') {
                 const rate = parseFloat(value);
                 item.costPerLb = !isNaN(rate) && rate >= 0 ? rate : 0;
@@ -846,45 +915,54 @@
 
             emptyState.classList.add('hidden');
             tbody.innerHTML = entries.map(item => {
-                const boxStr = Array.isArray(item.boxWeights) && item.boxWeights.length > 0
-                    ? item.boxWeights.join(', ')
+                const boxWeightsStr = Array.isArray(item.boxWeights) && item.boxWeights.length > 0
+                    ? item.boxWeights.map(w => w.toFixed(2)).join(', ')
                     : '';
+                const rateDisplay = item.costPerLb > 0 ? item.costPerLb.toFixed(2) : '';
+                const costDisplay = item.cost > 0 ? item.cost.toFixed(2) : '';
+                const sepDisplay = item.separatedWeight > 0 ? item.separatedWeight.toFixed(2) : '';
+
                 return `
-                    <tr class="hover:bg-slate-50/80">
+                    <tr class="hover:bg-slate-50/80 transition">
                         <td class="py-2 pl-4 pr-2">
                             <input type="text" value="${escapeHtml(item.brand || '')}" list="brand-suggestions"
                                 onchange="updateInlineEntry('${item.id}', 'brand', this.value)"
-                                class="w-full px-2 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-500 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none">
+                                class="w-full px-2 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-500 rounded-lg text-xs font-semibold text-slate-900 focus:outline-none">
                         </td>
                         <td class="py-2 px-2">
-                            <input type="text" value="${escapeHtml(item.name || '')}"
+                            <input type="text" value="${escapeHtml(item.name || '')}" list="product-suggestions"
                                 onchange="updateInlineEntry('${item.id}', 'name', this.value)"
                                 class="w-full px-2 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-500 rounded-lg text-xs font-semibold text-slate-900 focus:outline-none">
                         </td>
                         <td class="py-2 px-2">
-                            <input type="text" value="${escapeHtml(boxStr)}" placeholder="—"
+                            <input type="text" value="${escapeHtml(boxWeightsStr)}" placeholder="Bulk"
                                 onchange="updateInlineEntry('${item.id}', 'boxWeights', this.value)"
-                                class="w-full px-2 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-500 rounded-lg font-mono text-xs text-slate-600 focus:outline-none">
+                                class="w-full px-2 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-500 rounded-lg text-[11px] font-mono text-slate-600 focus:outline-none">
                         </td>
                         <td class="py-2 px-2 text-right">
-                            <input type="number" step="0.01" min="0.01" value="${item.rawWeight ? item.rawWeight.toFixed(2) : ''}"
+                            <input type="number" step="0.01" min="0" value="${(parseFloat(item.rawWeight) || 0).toFixed(2)}"
                                 onchange="updateInlineEntry('${item.id}', 'rawWeight', this.value)"
-                                class="w-20 text-right px-2 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-500 rounded-lg font-mono font-bold text-xs text-slate-900 focus:outline-none">
+                                class="w-20 px-1.5 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-500 rounded-lg text-xs font-mono font-bold text-right text-slate-900 focus:outline-none">
                         </td>
                         <td class="py-2 px-2 text-right">
-                            <input type="number" step="0.01" min="0" value="${item.costPerLb > 0 ? item.costPerLb.toFixed(2) : ''}" placeholder="0.00"
+                            <input type="number" step="0.01" min="0" value="${sepDisplay}" placeholder="0.00"
+                                onchange="updateInlineEntry('${item.id}', 'separatedWeight', this.value)"
+                                class="w-20 px-1.5 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-amber-500 rounded-lg text-xs font-mono text-right text-amber-800 focus:outline-none">
+                        </td>
+                        <td class="py-2 px-2 text-right">
+                            <input type="number" step="0.01" min="0" value="${rateDisplay}" placeholder="0.00"
                                 onchange="updateInlineEntry('${item.id}', 'costPerLb', this.value)"
-                                class="w-18 text-right px-2 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-500 rounded-lg font-mono text-xs text-slate-700 focus:outline-none">
+                                class="w-16 px-1.5 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-500 rounded-lg text-xs font-mono text-right text-slate-700 focus:outline-none">
                         </td>
                         <td class="py-2 px-2 text-right">
-                            <input type="number" step="0.01" min="0" value="${item.cost > 0 ? item.cost.toFixed(2) : ''}" placeholder="0.00"
+                            <input type="number" step="0.01" min="0" value="${costDisplay}" placeholder="0.00"
                                 onchange="updateInlineEntry('${item.id}', 'cost', this.value)"
-                                class="w-22 text-right px-2 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-500 rounded-lg font-mono font-bold text-xs text-slate-900 focus:outline-none">
+                                class="w-20 px-1.5 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-500 rounded-lg text-xs font-mono font-bold text-right text-slate-900 focus:outline-none">
                         </td>
                         <td class="py-2 pl-2 pr-3 text-right">
-                            <button type="button" onclick="removeEntry('${item.id}')" title="Remove"
-                                class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            <button type="button" onclick="removeEntry('${item.id}')"
+                                class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer" title="Remove">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </td>
                     </tr>
@@ -894,34 +972,40 @@
         }
 
         function renderAll() {
-            const isBeef = batchCategory === 'Taco Beef';
-            const isPork = batchCategory === 'Taco Pork';
-            const isMarinated = isBeef || isPork;
+            const isMarinated = (batchCategory === 'Taco Beef' || batchCategory === 'Taco Pork');
 
-            document.getElementById('chk-taco-beef').checked = isBeef;
-            document.getElementById('chk-taco-pork').checked = isPork;
+            const beefChk = document.getElementById('chk-taco-beef');
+            const porkChk = document.getElementById('chk-taco-pork');
+            beefChk.checked = batchCategory === 'Taco Beef';
+            porkChk.checked = batchCategory === 'Taco Pork';
 
-            const beefLabel = document.getElementById('label-taco-beef');
-            const porkLabel = document.getElementById('label-taco-pork');
-            beefLabel.className = `flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition select-none ${
-                isBeef ? 'border-amber-500 bg-amber-50/70' : 'border-slate-200 bg-slate-50 hover:border-amber-400'
+            const beefLbl = document.getElementById('label-taco-beef');
+            const porkLbl = document.getElementById('label-taco-pork');
+            beefLbl.className = `flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition select-none ${
+                beefChk.checked ? 'border-amber-500 bg-amber-50 shadow-xs' : 'border-slate-200 bg-slate-50 hover:border-amber-400'
             }`;
-            porkLabel.className = `flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition select-none ${
-                isPork ? 'border-rose-500 bg-rose-50/70' : 'border-slate-200 bg-slate-50 hover:border-rose-400'
+            porkLbl.className = `flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition select-none ${
+                porkChk.checked ? 'border-rose-500 bg-rose-50 shadow-xs' : 'border-slate-200 bg-slate-50 hover:border-rose-400'
             }`;
 
             const pill = document.getElementById('selected-type-pill');
             const summaryBadge = document.getElementById('summary-category-badge');
-            if (isMarinated) {
-                pill.textContent = `${formatCategoryLabel(batchCategory)} (+25%)`;
-                pill.className = isBeef
-                    ? 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800'
-                    : 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
-                summaryBadge.textContent = `${formatCategoryLabel(batchCategory)} (+25%)`;
+            const catLabel = formatCategoryLabel(batchCategory);
+            if (batchCategory === 'Taco Beef') {
+                pill.textContent = `${catLabel} (+25%)`;
+                pill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+                summaryBadge.textContent = `${catLabel} (+25%)`;
+                summaryBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+            } else if (batchCategory === 'Taco Pork') {
+                pill.textContent = `${catLabel} (+25%)`;
+                pill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
+                summaryBadge.textContent = `${catLabel} (+25%)`;
+                summaryBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30';
             } else {
                 pill.textContent = t('standardCut');
                 pill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
                 summaryBadge.textContent = t('standard');
+                summaryBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300';
             }
 
             document.getElementById('step4-title').textContent = isMarinated ? t('step4') : t('step4Natural');
@@ -935,10 +1019,190 @@
             updateCostModeUI();
             renderTable();
             renderSummary();
+            lucide.createIcons();
         }
+
+        function saveQuickPick(type, value) {
+            const clean = (value || '').trim();
+            if (!clean) return;
+            const list = type === 'brand' ? savedBrands : savedProducts;
+            const lower = clean.toLowerCase();
+            const existingIdx = list.findIndex(v => v.toLowerCase() === lower);
+            if (existingIdx !== -1) {
+                list.splice(existingIdx, 1);
+            }
+            list.unshift(clean);
+            if (list.length > 20) list.pop();
+
+            if (type === 'brand') {
+                localStorage.setItem(STORAGE_SAVED_BRANDS_KEY, JSON.stringify(savedBrands));
+            } else {
+                localStorage.setItem(STORAGE_SAVED_PRODUCTS_KEY, JSON.stringify(savedProducts));
+            }
+            refreshDatalistsAndQuickPicks();
+        }
+
+        function refreshDatalistsAndQuickPicks() {
+            const brandDl = document.getElementById('brand-suggestions');
+            if (brandDl) {
+                const allBrands = [];
+                const seen = new Set();
+                [...savedBrands, ...DEFAULT_BRANDS].forEach(b => {
+                    const key = b.toLowerCase();
+                    if (!seen.has(key)) {
+                        seen.add(key);
+                        allBrands.push(b);
+                    }
+                });
+                brandDl.innerHTML = allBrands.map(b => `<option value="${escapeHtml(b)}">`).join('');
+            }
+
+            const prodDl = document.getElementById('product-suggestions');
+            if (prodDl) {
+                const allProducts = [];
+                const seen = new Set();
+                [...savedProducts, ...DEFAULT_PRODUCTS].forEach(p => {
+                    const key = p.toLowerCase();
+                    if (!seen.has(key)) {
+                        seen.add(key);
+                        allProducts.push(p);
+                    }
+                });
+                prodDl.innerHTML = allProducts.map(p => `<option value="${escapeHtml(p)}">`).join('');
+            }
+
+            const panel = document.getElementById('quick-picks-panel');
+            const brandsRow = document.getElementById('quick-brands-row');
+            const brandsList = document.getElementById('quick-brands-list');
+            const productsRow = document.getElementById('quick-products-row');
+            const productsList = document.getElementById('quick-products-list');
+
+            const hasBrands = savedBrands.length > 0;
+            const hasProducts = savedProducts.length > 0;
+
+            if (panel) panel.classList.toggle('hidden', !hasBrands && !hasProducts);
+            if (brandsRow) brandsRow.classList.toggle('hidden', !hasBrands);
+            if (productsRow) productsRow.classList.toggle('hidden', !hasProducts);
+
+            if (brandsList) {
+                brandsList.innerHTML = savedBrands.slice(0, 8).map(b => `
+                    <button type="button" onclick="selectQuickBrand(this.dataset.val)" data-val="${escapeHtml(b)}"
+                        class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-100 hover:text-blue-800 border border-slate-200 text-[11px] font-semibold text-slate-700 transition cursor-pointer">
+                        ${escapeHtml(b)}
+                    </button>
+                `).join('');
+            }
+
+            if (productsList) {
+                productsList.innerHTML = savedProducts.slice(0, 8).map(p => `
+                    <button type="button" onclick="selectQuickProduct(this.dataset.val)" data-val="${escapeHtml(p)}"
+                        class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-amber-100 hover:text-amber-900 border border-slate-200 text-[11px] font-semibold text-slate-700 transition cursor-pointer">
+                        ${escapeHtml(p)}
+                    </button>
+                `).join('');
+            }
+        }
+
+        function selectQuickBrand(val) {
+            const input = document.getElementById('product-brand');
+            input.value = val;
+            document.getElementById('product-name').focus();
+        }
+
+        function selectQuickProduct(val) {
+            const input = document.getElementById('product-name');
+            input.value = val;
+            document.getElementById('product-box-count').focus();
+        }
+
+        function getAllBrands() {
+            const allBrands = [];
+            const seen = new Set();
+            [...savedBrands, ...DEFAULT_BRANDS].forEach(b => {
+                const key = b.toLowerCase();
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    allBrands.push(b);
+                }
+            });
+            return allBrands;
+        }
+
+        function renderBrandDropdown(filterText = '') {
+            const menu = document.getElementById('brand-dropdown-menu');
+            if (!menu) return;
+            const query = filterText.trim().toLowerCase();
+            const matches = getAllBrands().filter(b => b.toLowerCase().includes(query));
+
+            if (matches.length === 0) {
+                menu.innerHTML = `<div class="px-3 py-2 text-xs text-slate-400 italic">Using custom brand: <span class="font-bold text-slate-700">${escapeHtml(filterText.trim())}</span></div>`;
+                return;
+            }
+
+            menu.innerHTML = matches.map(b => `
+                <button type="button"
+                    onmousedown="chooseBrandOption(event, this.dataset.val)"
+                    data-val="${escapeHtml(b)}"
+                    class="w-full text-left px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-blue-50 hover:text-blue-700 transition cursor-pointer">
+                    ${escapeHtml(b)}
+                </button>
+            `).join('');
+        }
+
+        function openBrandDropdown() {
+            const input = document.getElementById('product-brand');
+            const menu = document.getElementById('brand-dropdown-menu');
+            if (!menu) return;
+            renderBrandDropdown(input.value);
+            menu.classList.remove('hidden');
+        }
+
+        function closeBrandDropdown() {
+            const menu = document.getElementById('brand-dropdown-menu');
+            if (menu) menu.classList.add('hidden');
+        }
+
+        function toggleBrandDropdown() {
+            const menu = document.getElementById('brand-dropdown-menu');
+            if (!menu) return;
+            if (menu.classList.contains('hidden')) {
+                document.getElementById('product-brand').focus();
+                openBrandDropdown();
+            } else {
+                closeBrandDropdown();
+            }
+        }
+
+        function filterBrandDropdown() {
+            const input = document.getElementById('product-brand');
+            renderBrandDropdown(input.value);
+            const menu = document.getElementById('brand-dropdown-menu');
+            if (menu) menu.classList.remove('hidden');
+        }
+
+        function chooseBrandOption(event, val) {
+            event.preventDefault();
+            const input = document.getElementById('product-brand');
+            input.value = val;
+            closeBrandDropdown();
+            document.getElementById('product-name').focus();
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrapper = document.getElementById('brand-picker-wrapper');
+            if (wrapper && !wrapper.contains(e.target)) {
+                closeBrandDropdown();
+            }
+        });
 
         function initApp() {
             try {
+                const storedBrands = JSON.parse(localStorage.getItem(STORAGE_SAVED_BRANDS_KEY) || '[]');
+                if (Array.isArray(storedBrands)) savedBrands = storedBrands;
+
+                const storedProducts = JSON.parse(localStorage.getItem(STORAGE_SAVED_PRODUCTS_KEY) || '[]');
+                if (Array.isArray(storedProducts)) savedProducts = storedProducts;
+
                 const savedEntries = JSON.parse(localStorage.getItem(STORAGE_ENTRIES_KEY) || '[]');
                 if (Array.isArray(savedEntries)) entries = savedEntries;
 
@@ -964,6 +1228,7 @@
             document.getElementById('history-count-badge').textContent = batchHistory.length;
             updateLiveDateDisplay();
             applyLanguage();
+            refreshDatalistsAndQuickPicks();
             renderAll();
             lucide.createIcons();
         }
@@ -1012,14 +1277,20 @@
             document.getElementById('lbl-box-count').textContent = t('boxCountLbl');
             document.getElementById('lbl-individual-boxes-title').textContent = t('individualBoxesTitle');
             document.getElementById('lbl-total-raw-wt').textContent = t('totalRawWtLbl');
+            document.getElementById('lbl-separated-wt').textContent = t('separatedWtLbl');
             document.getElementById('lbl-box-tip').innerHTML = t('boxTipHtml');
             document.getElementById('btn-add-product').textContent = t('addProduct');
+            const lblQB = document.getElementById('lbl-quick-brands');
+            if (lblQB) lblQB.textContent = t('quickBrands');
+            const lblQP = document.getElementById('lbl-quick-products');
+            if (lblQP) lblQP.textContent = t('quickProducts');
             document.getElementById('step3-title').textContent = t('step3');
             document.getElementById('btn-clear-all').textContent = t('clearAll');
             document.getElementById('th-brand-col').textContent = t('thBrand');
             document.getElementById('th-product-col').textContent = t('thProduct');
             document.getElementById('th-boxwt-col').textContent = t('thBoxWt');
             document.getElementById('th-rawwt-col').textContent = t('thRawWt');
+            document.getElementById('th-sepwt-col').textContent = t('thSepWt');
             document.getElementById('th-cost-col').textContent = t('thTotalCost');
             document.getElementById('empty-title').textContent = t('emptyTitle');
             document.getElementById('empty-subtitle').textContent = t('emptySub');
@@ -1139,6 +1410,7 @@
             const nameInput = document.getElementById('product-name');
             const boxCountInput = document.getElementById('product-box-count');
             const weightInput = document.getElementById('product-weight');
+            const separatedInput = document.getElementById('product-separated-weight');
             const costInput = document.getElementById('product-cost');
 
             const brand = brandInput.value.trim();
@@ -1146,6 +1418,8 @@
             const expectedBoxes = parseInt(boxCountInput.value, 10) || 0;
             const domBoxWeights = expectedBoxes > 0 ? getIndividualBoxWeightsFromDOM() : [];
             const rawWeight = parseFloat(weightInput.value);
+            const sepRaw = parseFloat(separatedInput.value);
+            const separatedWeight = (!isNaN(sepRaw) && sepRaw > 0) ? sepRaw : 0;
             const rawCostStr = costInput.value.trim();
             const enteredCost = rawCostStr === '' ? 0 : parseFloat(rawCostStr);
 
@@ -1195,17 +1469,21 @@
                 boxWeights,
                 boxes: boxWeights.length,
                 rawWeight,
+                separatedWeight,
                 costPerLb,
                 cost: totalLineCost
             });
 
             persistEntries();
+            saveQuickPick('brand', brand);
+            saveQuickPick('product', name);
 
             brandInput.value = '';
             nameInput.value = '';
             boxCountInput.value = '';
             handleBoxCountChange();
             weightInput.value = '';
+            separatedInput.value = '';
             costInput.value = '';
             renderAll();
             brandInput.focus();
@@ -1264,8 +1542,9 @@
                 const boxPart = boxList.length > 0
                     ? ` (${boxList.length} ${boxList.length === 1 ? t('boxSingular') : t('boxPlural')}: ${boxList.map(w => w.toFixed(2)).join(', ')} lbs)`
                     : '';
+                const sepPart = item.separatedWeight > 0 ? ` [${item.separatedWeight.toFixed(2)} lbs ${t('waSeparated')}]` : '';
                 const costPart = item.cost > 0 ? ` - $${item.cost.toFixed(2)}` : '';
-                lines.push(`• ${brandPart}${item.name}${boxPart}: *${item.rawWeight.toFixed(2)} lbs*${costPart}`);
+                lines.push(`• ${brandPart}${item.name}${boxPart}: *${item.rawWeight.toFixed(2)} lbs*${sepPart}${costPart}`);
             });
 
             const rawValLb = typeof record.rawValuePerLb === 'number'
@@ -1455,6 +1734,7 @@
                     boxWeights,
                     boxes: boxWeights.length > 0 ? boxWeights.length : (it.boxes || 0),
                     rawWeight: it.rawWeight,
+                    separatedWeight: it.separatedWeight || 0,
                     costPerLb: it.costPerLb || (it.rawWeight > 0 && it.cost > 0 ? parseFloat((it.cost / it.rawWeight).toFixed(4)) : 0),
                     cost: it.cost || 0
                 };
